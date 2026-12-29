@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 4, name: '1.4.0' };
+var APP_VERSION = { code: 5, name: '1.5.0' };
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
@@ -95,6 +95,88 @@ function toast(msg) {
 var AC = null;
 function beep() { /* 无需 */ }
 
+/* ================= 趣味小反馈：夸夸浮层 / 彩带 / 每日一句 ================= */
+function praiseBurst(kind, text) {
+  try {
+    var el = document.createElement('div');
+    el.className = 'fun-burst ' + (kind || 'good');
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(function () { try { el.parentNode.removeChild(el); } catch (e) { } }, 1200);
+  } catch (e) { }
+}
+function praiseForCombo(combo, correct) {
+  if (!correct) return;
+  var list = [[20, '传奇连击 👑'], [15, '无人能挡 🏆'], [10, '火力全开 💥'], [6, '势不可挡 ⚡'], [3, '手感来了 🔥'], [1, '答对啦 ✨']];
+  for (var i = 0; i < list.length; i++) { if (combo >= list[i][0]) { praiseBurst('good', list[i][1]); return; } }
+}
+function confettiBurst(n) {
+  try {
+    var emojis = ['🎉', '✨', '🎊', '⭐', '🥳', '💫', '🌟', '🎈'];
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span');
+      s.className = 'fun-confetti';
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      s.style.left = Math.round(Math.random() * 100) + 'vw';
+      s.style.animationDelay = (Math.random() * 0.6).toFixed(2) + 's';
+      s.style.fontSize = (16 + Math.floor(Math.random() * 16)) + 'px';
+      document.body.appendChild(s);
+      (function (node) { setTimeout(function () { try { node.parentNode.removeChild(node); } catch (e) { } }, 3400); })(s);
+    }
+  } catch (e) { }
+}
+function milestoneCheck() {
+  var marks = [10, 50, 100, 200, 300, 500, 1000, 2000, 5000];
+  var cur = S.totalReviews || 0;
+  if (!S.milestones) S.milestones = {};
+  for (var i = 0; i < marks.length; i++) {
+    var m = marks[i];
+    if (cur >= m && !S.milestones[m]) {
+      S.milestones[m] = Date.now();
+      saveState();
+      praiseBurst('mile', '🏅 累计背到 ' + m + ' 个词！');
+      confettiBurst(10);
+      break;
+    }
+  }
+}
+var DAILY_QUOTES = [
+  { ru: 'Ученье — свет, а неученье — тьма.', zh: '学习是光，不学是暗。' },
+  { ru: 'Без труда не вытянешь и рыбку из пруда.', zh: '不费力气，连池塘里的鱼也捞不上来（不劳无获）。' },
+  { ru: 'Век живи — век учись.', zh: '活到老，学到老。' },
+  { ru: 'Тише едешь — дальше будешь.', zh: '慢点走，走得远（宁静致远）。' },
+  { ru: 'Семь раз отмерь, один раз отрежь.', zh: '量七次，剪一次（三思而后行）。' },
+  { ru: 'Не всё то золото, что блестит.', zh: '闪光的不都是金子。' },
+  { ru: 'В гостях хорошо, а дома лучше.', zh: '作客千日好，还是家里好。' },
+  { ru: 'Друг познаётся в беде.', zh: '患难见真情。' },
+  { ru: 'Утро вечера мудренее.', zh: '早晨比晚上更明智（睡一觉再决定）。' },
+  { ru: 'Любишь кататься — люби и саночки возить.', zh: '喜欢坐雪橇，就别怕拉雪橇（想享受就得付出）。' },
+  { ru: 'Делу время, потехе час.', zh: '工作有时，娱乐有时。' },
+  { ru: 'Волков бояться — в лес не ходить.', zh: '怕狼就别进森林（不入虎穴焉得虎子）。' },
+  { ru: 'Не имей сто рублей, а имей сто друзей.', zh: '不要一百卢布，要一百个朋友。' },
+  { ru: 'Улыбайтесь, и мир улыбнётся вам.', zh: '微笑吧，世界也会对你微笑。' },
+  { ru: 'Повторение — мать учения.', zh: '重复是学习之母。' },
+  { ru: 'Аппетит приходит во время еды.', zh: '胃口是吃着吃着来的。' },
+  { ru: 'Всё гениальное просто.', zh: '天才的一切都简单。' },
+  { ru: 'Время — деньги.', zh: '时间就是金钱。' },
+  { ru: 'На ошибках учатся.', zh: '从错误中学习。' },
+  { ru: 'Движение — это жизнь.', zh: '生命在于运动。' },
+  { ru: 'Хочешь быть здоров — занимайся спортом.', zh: '想要健康，就去运动。' },
+  { ru: 'Знание — сила.', zh: '知识就是力量。' },
+  { ru: 'Всё хорошо, что хорошо кончается.', zh: '结局好，一切都好。' },
+  { ru: 'Первый блин комом.', zh: '第一张饼总是糊的（万事开头难）。' },
+  { ru: 'Капля камень точит.', zh: '滴水穿石。' },
+  { ru: 'Сколько языков ты знаешь, столько раз ты человек.', zh: '你会几种语言，就活了几次人生。' },
+  { ru: 'Один в поле не воин.', zh: '孤木不成林。' },
+  { ru: 'Не откладывай на завтра то, что можно сделать сегодня.', zh: '今天能做的事，别拖到明天。' }
+];
+function todayQuote() {
+  var d = new Date();
+  var dayOfYear = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+  var idx = (typeof S.quoteIdx === 'number' && S.quoteIdx >= 0) ? (S.quoteIdx % DAILY_QUOTES.length) : (dayOfYear % DAILY_QUOTES.length);
+  return { q: DAILY_QUOTES[idx], i: idx };
+}
+
 /* ================= 状态 ================= */
 function defaultState() {
   return {
@@ -102,6 +184,7 @@ function defaultState() {
     checkins: {}, fav: {}, intimacy: { total: 0, day: '', dayEarned: 0 },
     combo: 0, totalReviews: 0, lastMode: 'flip', bookId: 'kaoyan',
     customWords: [], vocabEstimate: null, dictationWrong: {}, rootWrong: {}
+    , milestones: {}, quoteIdx: -1
   };
 }
 var S = defaultState();
@@ -316,6 +399,7 @@ function rateWord(id, rating) {
   } else S.combo = 0;
   S.totalReviews = (S.totalReviews || 0) + 1;
   if (S.totalReviews % 100 === 0) awardIntimacy(2);
+  milestoneCheck();
   saveState();
   return s;
 }
@@ -565,6 +649,8 @@ function screenHome() {
   html += '<div class="vocab-card"><div class="vocab-label">我的词汇量</div><div class="vocab-num">' + c.learned + '</div><div class="vocab-sub">累计学过 · 连续 ' + stk + ' 天 · 已掌握 ' + c.mastered + '</div>';
   html += '<div class="vocab-link" onclick="App.switchTab(\'stats\')">查看 ›</div><div class="vocab-divider"></div>';
   html += '<div class="vocab-cols"><div class="vc-item"><span class="vc-num">' + c.todayNew + '</span><span class="vc-label">今日已学</span></div><div class="vc-line"></div><div class="vc-item"><span class="vc-num">' + c.total + '</span><span class="vc-label">词库总量</span></div><div class="vc-line"></div><div class="vc-item"><span class="vc-num">' + c.newTotal + '</span><span class="vc-label">未学新词</span></div></div></div>';
+  var qt = todayQuote();
+  html += '<div class="daily-quote" onclick="App.nextQuote()"><div class="dq-top"><span class="dq-label">☀ 每日一句</span><span class="dq-tip">点一下 · 换一句</span></div><div class="dq-ru">' + esc(qt.q.ru) + '</div><div class="dq-zh">' + esc(qt.q.zh) + '</div></div>';
   html += '<div class="self-check" onclick="App.selfCheck()">进度对不上？点此自检修复</div>';
   return html + tabbar('home');
 }
@@ -640,7 +726,9 @@ function screenStudy() {
   }
   if (sess.finished) {
     var acc = sess.total ? Math.round(sess.right / sess.total * 100) : 0;
-    return subHead('今日学习') + '<div class="card finish"><div class="finish-title">这一轮完成啦</div><div class="finish-sub">共完成 ' + sess.total + ' 个单词，答对 ' + sess.right + ' 个</div><div class="finish-stats"><div><div class="fs-num">' + acc + '%</div><div class="fs-label">正确率</div></div><div><div class="fs-num">' + sess.total + '</div><div class="fs-label">本轮单词</div></div></div><div class="row2"><button class="btn btn-light" onclick="App.studyRestart()">再来一轮</button><button class="btn btn-dark" onclick="App.switchTab(\'home\')">回首页</button></div></div>' + tabbar('home');
+    var cheer = acc >= 90 ? '太厉害啦，正确率 ' + acc + '%！🎉' : acc >= 70 ? '不错哦，正确率 ' + acc + '% · 继续加油 💪' : '完成啦，正确率 ' + acc + '% · 多练几轮就熟啦 🌱';
+    if (!sess.celebrated) { sess.celebrated = true; setTimeout(function () { confettiBurst(acc >= 70 ? 18 : 10); }, 50); }
+    return subHead('今日学习') + '<div class="card finish"><div class="finish-title">这一轮完成啦</div><div class="finish-cheer">' + cheer + '</div><div class="finish-sub">共完成 ' + sess.total + ' 个单词，答对 ' + sess.right + ' 个</div><div class="finish-stats"><div><div class="fs-num">' + acc + '%</div><div class="fs-label">正确率</div></div><div><div class="fs-num">' + sess.total + '</div><div class="fs-label">本轮单词</div></div></div><div class="row2"><button class="btn btn-light" onclick="App.studyRestart()">再来一轮</button><button class="btn btn-dark" onclick="App.switchTab(\'home\')">回首页</button></div></div>' + tabbar('home');
   }
   var cur = sess.current, total = sess.total, done = sess.done;
   var pct = total ? Math.round(done / total * 100) : 0;
@@ -1400,6 +1488,7 @@ var App = {
   checkUpdateNow: function () { checkUpdate(false); },
   saveNow: function () { saveState(); toast('进度已保存到本机'); },
   selfCheck: selfCheck,
+  nextQuote: function () { var cur = todayQuote().i; S.quoteIdx = (cur + 1) % DAILY_QUOTES.length; saveState(); render(); },
   audioState: function () { return audioEl ? { src: audioEl.src, paused: audioEl.paused, readyState: audioEl.readyState, currentTime: audioEl.currentTime, error: audioEl.error ? audioEl.error.code : null } : null; },
   backupData: function () {
     try {
@@ -1468,6 +1557,7 @@ var App = {
     var item = sess.current;
     sess.last = item;
     rateWord(item.id, rating);
+    praiseForCombo(S.combo, correct);
     sess.queue.shift(); sess.done++; if (correct) sess.right++;
     loadCurrent(); render(); autoSpeak();
   },
@@ -1475,6 +1565,7 @@ var App = {
     if (!sess || !sess.current) return;
     sess.last = sess.current;
     markMastered(sess.current.id);
+    praiseBurst('good', '已掌握 ✓');
     sess.queue.shift(); sess.done++; sess.right++;
     loadCurrent(); render(); autoSpeak();
   },
@@ -1485,6 +1576,7 @@ var App = {
     sess.last = sess.current;
     if (opt.right) sess.right++;
     rateWord(sess.current.id, opt.right ? 3 : 1);
+    praiseForCombo(S.combo, !!opt.right);
     render();
     if (opt.right) scheduleAutoNext();
   },
@@ -1497,6 +1589,7 @@ var App = {
     sess.last = w;
     if (right) sess.right++;
     rateWord(w.id, right ? 3 : 1);
+    praiseForCombo(S.combo, right);
     render();
     if (right) scheduleAutoNext();
   },
