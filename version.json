@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.8.0",
+  "versionCode": 9,
+  "versionName": "1.9.0",
   "apkUrl": "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   "webUrl": "https://lsalsa123.github.io/slovo/",
-  "notes": "1.8.0：界面背景升级——柔和色晕（蓝/暖橙/绿）＋细点纹理，卡片更通透。"
+  "notes": "1.9.0：词库搜索升级为「全词库中→俄」——输入中文就能找到俄语词，跨全部词书搜索并标出所属词书；结果可试听、看详情、加生词本。"
 }
