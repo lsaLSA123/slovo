@@ -1381,9 +1381,10 @@ function showConfirm(message, callback) {
   document.getElementById('modal').classList.add('show');
 }
 /* ---- 应用内更新：启动时查 version.json，有新版就弹窗提醒 ---- */
+function isWebVersion() { return location.protocol === 'http:' || location.protocol === 'https:'; }
 function updateDialog(info) {
   var box = document.getElementById('modalBox');
-  box.innerHTML = '<div class="modal-word" style="font-size:19px">发现新版本 v' + esc(info.versionName || '') + '</div><div class="modal-mean">' + esc(info.notes || '') + '</div><div class="row2"><button class="btn btn-light" onclick="App.closeModal()">以后再说</button><button class="btn btn-dark" onclick="App.doUpdate()">去更新</button></div>';
+  box.innerHTML = '<div class="modal-word" style="font-size:19px">发现新版本 v' + esc(info.versionName || '') + '</div><div class="modal-mean">' + esc(info.notes || '') + '</div><div class="row2"><button class="btn btn-light" onclick="App.closeModal()">以后再说</button><button class="btn btn-dark" onclick="App.doUpdate()">' + (isWebVersion() ? '刷新到新版' : '去更新') + '</button></div>';
   document.getElementById('modal').classList.add('show');
 }
 /* APK 里由原生代码（MainActivity）拉完 version.json 后会调这个函数，或在页面没就绪时先存在 __pendingUpdate */
@@ -1484,7 +1485,11 @@ var App = {
   back: back, switchTab: switchTab, go: function (n, p) { go(n, p); }, toast: toast,
   closeModal: closeModal,
   confirmDialogOk: function () { var cb = confirmCallback; closeModal(); if (cb) cb(); },
-  doUpdate: function () { var u = updateInfo && updateInfo.apkUrl; closeModal(); if (!u) return; try { window.location.href = u; } catch (e) { } },
+  doUpdate: function () {
+    closeModal();
+    if (isWebVersion()) { try { window.location.href = window.location.pathname + '?v=' + Date.now(); } catch (e) { } return; }
+    var u = updateInfo && updateInfo.apkUrl; if (!u) return; try { window.location.href = u; } catch (e) { }
+  },
   checkUpdateNow: function () { checkUpdate(false); },
   saveNow: function () { saveState(); toast('进度已保存到本机'); },
   selfCheck: selfCheck,
