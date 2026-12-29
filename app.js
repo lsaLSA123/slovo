@@ -1298,6 +1298,10 @@ function updateDialog(info) {
   box.innerHTML = '<div class="modal-word" style="font-size:19px">发现新版本 v' + esc(info.versionName || '') + '</div><div class="modal-mean">' + esc(info.notes || '') + '</div><div class="row2"><button class="btn btn-light" onclick="App.closeModal()">以后再说</button><button class="btn btn-dark" onclick="App.doUpdate()">去更新</button></div>';
   document.getElementById('modal').classList.add('show');
 }
+/* APK 里由原生代码（MainActivity）拉完 version.json 后会调这个函数，或在页面没就绪时先存在 __pendingUpdate */
+window.__showUpdate = function (info) {
+  if (info && Number(info.versionCode) > APP_VERSION.code) { updateInfo = info; updateDialog(info); }
+};
 function checkUpdate(silent) {
   var done = false;
   function handle(info) {
@@ -1673,5 +1677,6 @@ loadState();
 syncMineBook();
 useBook(S.bookId || 'kaoyan');
 render();
+if (window.__pendingUpdate) { window.__showUpdate(window.__pendingUpdate); window.__pendingUpdate = null; }
 checkUpdate(true);
 })();
