@@ -1,7 +1,7 @@
 window.SLOVO_UPDATE = {
-  versionCode: 6,
-  versionName: "1.6.0",
+  versionCode: 7,
+  versionName: "1.7.0",
   apkUrl: "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   webUrl: "https://lsalsa123.github.io/slovo/",
-  notes: "1.6.0 自动更新版：打开 App 直接加载在线最新网页——以后更新内容不用再装 APK；没网时自动用内置版。这次安装一次，以后不用再管。"
+  notes: "1.7.0 优化：学完一轮显示「本轮错词表」+ 一键「只练错词」；统计页新增「近 7 天」学习柱状图；网页版可离线、可装到桌面（PWA）。"
 };
