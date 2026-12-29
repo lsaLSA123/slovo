@@ -8,7 +8,7 @@
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
 var APP_VERSION = { code: 4, name: '1.4.0' };
-var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.json';
+var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
 var BOOKS = (window.SLOVO_BOOKS || []).slice();
@@ -1309,14 +1309,14 @@ function checkUpdate(silent) {
   }
   function fail() { if (!silent && !done) { done = true; toast('检查更新失败，请检查网络'); } }
   try {
-    var url = UPDATE_FEED + '?t=' + Date.now();
-    if (window.fetch) {
-      fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(handle).catch(fail);
-    } else {
-      var x = new XMLHttpRequest(); x.open('GET', url, true);
-      x.onload = function () { try { handle(JSON.parse(x.responseText)); } catch (e) { fail(); } };
-      x.onerror = fail; x.send();
-    }
+    /* 用 <script> 加载 version.js（不受 CORS 限制，APK 里的 file:// 页面也能用） */
+    window.SLOVO_UPDATE = null;
+    var sc = document.createElement('script');
+    var timer = setTimeout(function () { if (!done) { done = true; if (!silent) toast('检查更新超时，请检查网络'); } }, 8000);
+    sc.onload = function () { clearTimeout(timer); handle(window.SLOVO_UPDATE); };
+    sc.onerror = function () { clearTimeout(timer); fail(); };
+    sc.src = UPDATE_FEED + '?t=' + Date.now();
+    document.head.appendChild(sc);
   } catch (e) { fail(); }
 }
 function encodeBackup(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
