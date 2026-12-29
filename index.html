@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#3454b4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>俄语背单词</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -308,6 +312,19 @@ table.gt td:first-child{width:80px;font-weight:600}
 .daily-quote .dq-tip{font-size:11px;opacity:.65}
 .daily-quote .dq-ru{font-size:16px;font-weight:700;line-height:1.5}
 .daily-quote .dq-zh{margin-top:4px;font-size:13px;opacity:.9;line-height:1.5}
+/* ---- 近 7 天柱状图 + 错词表 ---- */
+.week-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:10px 2px 2px}
+.wb-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wb-num{font-size:11px;color:#4A5567;min-height:14px}
+.wb-bar{width:100%;max-width:28px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#3454b4,#2B4F86)}
+.wb-bar.zero{background:#E3E8F0}
+.wb-lab{font-size:11px;color:#7B8494}
+.finish-wrong{width:100%;margin-top:14px;padding-top:12px;border-top:1px solid #F1F3F7;text-align:left}
+.fw-title{font-size:13px;font-weight:700;color:#4A5567;margin-bottom:6px}
+.fw-item{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed #EEF1F6}
+.fw-w{font-weight:700;font-size:15px;flex:none}
+.fw-m{font-size:12px;color:#5B6678;flex:1;min-width:0}
+.fw-more{font-size:12px;color:#7B8494;margin-top:4px}
 </style>
 </head>
 <body>
@@ -315,15 +332,15 @@ table.gt td:first-child{width:80px;font-weight:600}
 <div id="modal" class="modal-mask"><div class="modal-box" id="modalBox"></div></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/SLOVO_BOOKS.js?v=6"></script>
-<script src="data/SLOVO_BOOK_ROWS.js?v=6"></script>
-<script src="data/SLOVO_SENTENCES.js?v=6"></script>
-<script src="data/SLOVO_AUDIO.js?v=6"></script>
-<script src="data/SLOVO_ROOTS.js?v=6"></script>
-<script src="data/SLOVO_DISCRIM.js?v=6"></script>
-<script src="data/SLOVO_GRAMMAR.js?v=6"></script>
-<script src="data/SLOVO_EXAMS.js?v=6"></script>
-<script src="data/SLOVO_MISC.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data/SLOVO_BOOKS.js?v=7"></script>
+<script src="data/SLOVO_BOOK_ROWS.js?v=7"></script>
+<script src="data/SLOVO_SENTENCES.js?v=7"></script>
+<script src="data/SLOVO_AUDIO.js?v=7"></script>
+<script src="data/SLOVO_ROOTS.js?v=7"></script>
+<script src="data/SLOVO_DISCRIM.js?v=7"></script>
+<script src="data/SLOVO_GRAMMAR.js?v=7"></script>
+<script src="data/SLOVO_EXAMS.js?v=7"></script>
+<script src="data/SLOVO_MISC.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
