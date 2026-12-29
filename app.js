@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 8, name: '1.8.0' };
+var APP_VERSION = { code: 9, name: '1.9.0' };
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
@@ -804,10 +804,36 @@ function stopPlay() {
   wordUi.playMode = '';
   stopAudio();
 }
+var ALL_WORDS = null, ALL_INDEX = null;
+/* 全词库词表（懒加载）：搜中文→俄语时跨词书搜 */
+function allWordsList() {
+  if (ALL_WORDS) return ALL_WORDS;
+  var out = [], seen = {}, sent = window.SLOVO_SENTENCES || {}, audio = window.SLOVO_AUDIO || {};
+  Object.keys(BOOK_ROWS).forEach(function (bid) {
+    var short = bid;
+    for (var i = 0; i < BOOKS.length; i++) { if (BOOKS[i].id === bid) { short = BOOKS[i].short || BOOKS[i].name; break; } }
+    (BOOK_ROWS[bid] || []).forEach(function (r) {
+      var n = normText(r[0]);
+      if (!n || seen[n]) return;
+      seen[n] = 1;
+      out.push({ id: 'w:' + n, w: r[0], m: r[1] || '', pos: r[2] || '', extra: r[3] || '', norm: n, bookShort: short, ex: sent[n] || null, audio: audio[n] || null });
+    });
+  });
+  ALL_WORDS = out;
+  return out;
+}
+function allIndex() {
+  if (ALL_INDEX) return ALL_INDEX;
+  var m = {};
+  allWordsList().forEach(function (w) { m[w.id] = w; });
+  ALL_INDEX = m;
+  return m;
+}
 function filteredWords() {
   var q = normText(wordUi.q), out = [];
-  for (var i = 0; i < WORDS.length; i++) {
-    var w = WORDS[i];
+  var pool = q ? allWordsList() : WORDS;
+  for (var i = 0; i < pool.length; i++) {
+    var w = pool[i];
     var card = S.cards[w.id];
     var st = statusOf(card);
     var fav = !!S.fav[w.id];
@@ -815,9 +841,17 @@ function filteredWords() {
     if (wordUi.filter === 'learning' && st !== 'learning') continue;
     if (wordUi.filter === 'mastered' && st !== 'mastered') continue;
     if (wordUi.filter === 'fav' && !fav) continue;
-    if (q && w.norm.indexOf(q) < 0 && w.m.toLowerCase().indexOf(q) < 0) continue;
-    out.push({ w: w, st: st, fav: fav });
+    if (q) {
+      var inW = w.norm.indexOf(q) >= 0;
+      var inM = (w.m || '').toLowerCase().indexOf(q) >= 0;
+      if (!inW && !inM) continue;
+      var score = (w.norm === q) ? 0 : (w.norm.indexOf(q) === 0 ? 1 : (inW ? 2 : 3));
+      out.push({ w: w, st: st, fav: fav, score: score });
+    } else {
+      out.push({ w: w, st: st, fav: fav });
+    }
   }
+  if (q) out.sort(function (a, b) { return (a.score - b.score) || (a.w.norm.length - b.w.norm.length); });
   return out;
 }
 var BADGE = { 'new': '未学', learning: '学习中', mastered: '已掌握', fav: '生词' };
@@ -830,12 +864,13 @@ function screenWords() {
   var shown = list.slice(0, 150);
   var filters = [['all', '全部'], ['new', '未学'], ['learning', '学习中'], ['mastered', '已掌握'], ['fav', '生词']];
   var html = '';
-  html += '<div class="search-box"><span style="opacity:.5;margin-right:6px">🔍</span><input id="wordsSearch" placeholder="搜索俄语或中文释义" value="' + esc(wordUi.q) + '" oninput="App.searchWords(this.value)"></div>';
+  html += '<div class="search-box"><span style="opacity:.5;margin-right:6px">🔍</span><input id="wordsSearch" placeholder="搜俄语 / 中文（中文→俄语）" value="' + esc(wordUi.q) + '" oninput="App.searchWords(this.value)"></div>';
   html += '<div class="book-bar" onclick="App.go(\'books\')"><span class="book-tag">' + esc(book.short || '词书') + '</span><span class="book-name">' + esc(book.name) + '</span><span class="book-count">' + WORDS.length + ' 词</span><span class="book-switch">切换词书 ›</span></div>';
   html += '<div class="chips">' + filters.map(function (f) {
     return '<div class="chip-btn ' + (wordUi.filter === f[0] ? 'active' : '') + '" onclick="App.setFilter(\'' + f[0] + '\')">' + f[1] + '</div>';
   }).join('') + '</div>';
-  html += '<div class="lib-row"><span>共 ' + list.length + ' 个词' + (list.length > 150 ? ' · 仅显示前 150 个' : '') + '</span><span class="sync" onclick="App.saveNow()">保存进度</span></div>';
+  var searching = !!normText(wordUi.q);
+  html += '<div class="lib-row"><span>' + (searching ? '找到 ' : '共 ') + list.length + ' 个词' + (searching ? ' · 全词库搜索' : '') + (list.length > 150 ? ' · 仅显示前 150 个' : '') + '</span><span class="sync" onclick="App.saveNow()">保存进度</span></div>';
   html += '<div class="ops-row"><div class="op-btn ' + (wordUi.playMode === 'loop' ? 'on-air' : '') + '" onclick="App.togglePlay(\'loop\')">' + (wordUi.playMode === 'loop' ? '■ 停止循环' : '循环播放') + '</div><div class="op-btn ' + (wordUi.playMode === 'once' ? 'on-air' : '') + '" onclick="App.togglePlay(\'once\')">' + (wordUi.playMode === 'once' ? '■ 停止顺序' : '顺序播放') + '</div><div class="op-btn op-dark" onclick="App.go(\'import\')">批量导入</div></div>';
   if (!shown.length) {
     html += '<div class="empty"><div class="empty-title">没有找到匹配的单词</div><div class="empty-desc">换个关键词或筛选条件试试</div></div>';
@@ -844,7 +879,7 @@ function screenWords() {
       var w = it.w;
       var st = it.fav && it.st === 'new' ? 'fav' : it.st;
       var badge = it.fav && it.st === 'new' ? '生词' : BADGE[it.st];
-      return '<div class="wcard"><div class="wcard-top"><div class="note-btn" onclick="App.speakById(\'' + esc(w.id) + '\')">♪</div><div class="wcard-word">' + sh(w.w) + '</div><span class="badge badge-' + st + '">' + badge + '</span></div><div class="wcard-meaning">' + esc(w.m) + '</div><div class="wcard-bottom"><div class="tag-row"><span class="tag">' + esc(w.pos) + '</span>' + (w.gender ? '<span class="tag">' + w.gender + '</span>' : '') + (w.extra ? '<span class="tag">' + esc(w.extra) + '</span>' : '') + (it.fav ? '<span class="tag">生词本</span>' : '') + '</div><div class="wcard-right"><span class="detail-link" onclick="App.openDetail(\'' + esc(w.id) + '\')">详情 ›</span></div></div></div>';
+      return '<div class="wcard"><div class="wcard-top"><div class="note-btn" onclick="App.speakById(\'' + esc(w.id) + '\')">♪</div><div class="wcard-word">' + sh(w.w) + '</div><span class="badge badge-' + st + '">' + badge + '</span></div><div class="wcard-meaning">' + esc(w.m) + '</div><div class="wcard-bottom"><div class="tag-row"><span class="tag">' + esc(w.pos) + '</span>' + (w.gender ? '<span class="tag">' + w.gender + '</span>' : '') + (w.extra ? '<span class="tag">' + esc(w.extra) + '</span>' : '') + (it.fav ? '<span class="tag">生词本</span>' : '') + (searching && w.bookShort ? '<span class="tag">' + esc(w.bookShort) + '</span>' : '') + '</div><div class="wcard-right"><span class="detail-link" onclick="App.openDetail(\'' + esc(w.id) + '\')">详情 ›</span></div></div></div>';
     }).join('');
   }
   html += '<div class="fab" onclick="App.go(\'import\')">＋</div>';
@@ -1384,7 +1419,7 @@ function screenImport() {
 
 /* ================= 详情弹窗 ================= */
 function openDetail(id) {
-  var w = INDEX[id]; if (!w) return;
+  var w = INDEX[id] || allIndex()[id]; if (!w) return;
   var card = S.cards[id], fav = !!S.fav[id];
   var st = statusOf(card);
   var box = document.getElementById('modalBox');
@@ -1647,7 +1682,7 @@ var App = {
   /* 词库 */
   searchWords: function (v) { wordUi.q = v; render(); var inp = document.getElementById('wordsSearch'); if (inp) { inp.focus(); try { inp.setSelectionRange(v.length, v.length); } catch (e) { } } },
   setFilter: function (f) { wordUi.filter = f; render(); },
-  speakById: function (id) { var w = INDEX[id]; if (!w || !playWordAudio(w, 1)) toast('这个词暂时没有音频'); },
+  speakById: function (id) { var w = INDEX[id] || allIndex()[id]; if (!w || !playWordAudio(w, 1)) toast('这个词暂时没有音频'); },
   openDetail: function (id) { openDetail(id); },
   detailFav: function (id) { var on = toggleFav(id); closeModal(); render(); toast(on ? '已加入生词本' : '已移出生词本'); },
   togglePlay: function (mode) {
