@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 6, name: '1.6.0' };
+var APP_VERSION = { code: 7, name: '1.7.0' };
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
@@ -175,6 +175,15 @@ function todayQuote() {
   var dayOfYear = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
   var idx = (typeof S.quoteIdx === 'number' && S.quoteIdx >= 0) ? (S.quoteIdx % DAILY_QUOTES.length) : (dayOfYear % DAILY_QUOTES.length);
   return { q: DAILY_QUOTES[idx], i: idx };
+}
+function last7Chart() {
+  var out = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var rec = S.daily[dayKey(d)] || {};
+    out.push({ label: i === 0 ? '今天' : '日一二三四五六'.charAt(d.getDay()), n: rec.reviews || 0 });
+  }
+  return out;
 }
 
 /* ================= 状态 ================= */
@@ -728,7 +737,12 @@ function screenStudy() {
     var acc = sess.total ? Math.round(sess.right / sess.total * 100) : 0;
     var cheer = acc >= 90 ? '太厉害啦，正确率 ' + acc + '%！🎉' : acc >= 70 ? '不错哦，正确率 ' + acc + '% · 继续加油 💪' : '完成啦，正确率 ' + acc + '% · 多练几轮就熟啦 🌱';
     if (!sess.celebrated) { sess.celebrated = true; setTimeout(function () { confettiBurst(acc >= 70 ? 18 : 10); }, 50); }
-    return subHead('今日学习') + '<div class="card finish"><div class="finish-title">这一轮完成啦</div><div class="finish-cheer">' + cheer + '</div><div class="finish-sub">共完成 ' + sess.total + ' 个单词，答对 ' + sess.right + ' 个</div><div class="finish-stats"><div><div class="fs-num">' + acc + '%</div><div class="fs-label">正确率</div></div><div><div class="fs-num">' + sess.total + '</div><div class="fs-label">本轮单词</div></div></div><div class="row2"><button class="btn btn-light" onclick="App.studyRestart()">再来一轮</button><button class="btn btn-dark" onclick="App.switchTab(\'home\')">回首页</button></div></div>' + tabbar('home');
+    var fails = sess.failed ? Object.keys(sess.failed).map(function (k) { return sess.failed[k]; }) : [];
+    var failHtml = '';
+    if (fails.length) {
+      failHtml = '<div class="finish-wrong"><div class="fw-title">本轮答错的词（' + fails.length + '）</div>' + fails.slice(0, 12).map(function (w) { return '<div class="fw-item"><span class="fw-w">' + sh(w.w) + '</span><span class="fw-m">' + esc(w.m) + '</span></div>'; }).join('') + (fails.length > 12 ? '<div class="fw-more">…还有 ' + (fails.length - 12) + ' 个</div>' : '') + '<button class="btn btn-light" style="width:100%;margin-top:10px" onclick="App.studyWrongOnly()">只练这 ' + fails.length + ' 个错词</button></div>';
+    }
+    return subHead('今日学习') + '<div class="card finish"><div class="finish-title">这一轮完成啦</div><div class="finish-cheer">' + cheer + '</div><div class="finish-sub">共完成 ' + sess.total + ' 个单词，答对 ' + sess.right + ' 个</div><div class="finish-stats"><div><div class="fs-num">' + acc + '%</div><div class="fs-label">正确率</div></div><div><div class="fs-num">' + sess.total + '</div><div class="fs-label">本轮单词</div></div></div>' + failHtml + '<div class="row2"><button class="btn btn-light" onclick="App.studyRestart()">再来一轮</button><button class="btn btn-dark" onclick="App.switchTab(\'home\')">回首页</button></div></div>' + tabbar('home');
   }
   var cur = sess.current, total = sess.total, done = sess.done;
   var pct = total ? Math.round(done / total * 100) : 0;
@@ -897,6 +911,14 @@ function screenStats() {
   html += '<div class="report-main"><div><span class="report-num">' + t.reviews + '</span><span class="report-unit">词</span></div><div class="report-acc"><span class="acc-num">' + acc + '</span><span style="font-size:13px">%</span><span class="acc-label">今日正确率</span></div></div>';
   html += '<div class="report-msg">' + (t.reviews ? '今天已经背了 ' + t.reviews + ' 个词，继续保持！' : '今天还没开张，去背第一个词吧') + '</div>';
   html += '<div class="report-divider"></div><div class="report-cols"><div class="rc-item"><span class="rc-num">' + t.newCount + '</span><span class="rc-label">新学</span></div><div class="rc-item"><span class="rc-num">' + t.reviews + '</span><span class="rc-label">复习</span></div><div class="rc-item"><span class="rc-num">' + t.correct + '</span><span class="rc-label">答对</span></div></div></div>';
+
+  /* 近 7 天学习 */
+  var c7 = last7Chart();
+  var c7max = 1; c7.forEach(function (x) { if (x.n > c7max) c7max = x.n; });
+  html += '<div class="card"><div class="sec-row"><span class="card-title">近 7 天</span><span class="muted small">复习次数</span></div><div class="week-bars">' + c7.map(function (x) {
+    var hh = x.n ? Math.max(6, Math.round(x.n / c7max * 64)) : 2;
+    return '<div class="wb-col"><div class="wb-num">' + (x.n || '') + '</div><div class="wb-bar' + (x.n ? '' : ' zero') + '" style="height:' + hh + 'px"></div><div class="wb-lab">' + x.label + '</div></div>';
+  }).join('') + '</div></div>';
 
   var favCount = Object.keys(S.fav).length;
   var learning = Math.max(0, c.learned - c.mastered);
@@ -1539,6 +1561,17 @@ var App = {
   startStudy: function (mode, source) { startStudy(mode, source || 'normal'); },
   /* 学习 */
   studyRestart: function () { if (sess) startStudy(sess.mode, sess.source); },
+  studyWrongOnly: function () {
+    if (!sess || !sess.failed) return;
+    var list = Object.keys(sess.failed).map(function (k) { return sess.failed[k]; });
+    if (!list.length) return;
+    var keepAudio = sess.audioOn !== false, keepSlow = !!sess.slow, keepMode = sess.mode || 'flip';
+    sess = { mode: keepMode, source: 'wrong', queue: list.slice(), total: list.length, done: 0, right: 0, finished: false, failed: {}, revealed: false, answered: false, picked: -1, options: null, input: '', isRight: false, last: null, peek: null, audioOn: keepAudio, slow: keepSlow, current: null };
+    historyStack = [];
+    stopPlay(); closeModal();
+    route = { name: 'study', params: {} };
+    loadCurrent(); render(); window.scrollTo(0, 0); autoSpeak();
+  },
   studyExit: function () { clearAutoNext(); sess = null; historyStack = []; go('home', {}, true); toast('已结束本次学习，进度已保存'); },
   studySwitch: function (mode) { if (!sess) return; sess.mode = mode; S.lastMode = mode; saveState(); loadCurrent(); render(); autoSpeak(); },
   toggleAudio: function () { if (!sess) return; sess.audioOn = !sess.audioOn; render(); },
@@ -1563,6 +1596,7 @@ var App = {
     sess.last = item;
     rateWord(item.id, rating);
     praiseForCombo(S.combo, correct);
+    if (!correct) sess.failed[item.id] = item;
     sess.queue.shift(); sess.done++; if (correct) sess.right++;
     loadCurrent(); render(); autoSpeak();
   },
@@ -1579,7 +1613,7 @@ var App = {
     var opt = sess.options[i]; if (!opt) return;
     sess.answered = true; sess.picked = i; sess.isRight = !!opt.right; sess.revealed = true;
     sess.last = sess.current;
-    if (opt.right) sess.right++;
+    if (opt.right) sess.right++; else sess.failed[sess.current.id] = sess.current;
     rateWord(sess.current.id, opt.right ? 3 : 1);
     praiseForCombo(S.combo, !!opt.right);
     render();
@@ -1592,7 +1626,7 @@ var App = {
     var right = sess.mode === 'spell' ? normText(sess.input) === w.norm : checkMeaning(sess.input, w.m);
     sess.answered = true; sess.isRight = right; sess.revealed = true;
     sess.last = w;
-    if (right) sess.right++;
+    if (right) sess.right++; else sess.failed[w.id] = w;
     rateWord(w.id, right ? 3 : 1);
     praiseForCombo(S.combo, right);
     render();
@@ -1777,4 +1811,5 @@ useBook(S.bookId || 'kaoyan');
 render();
 if (window.__pendingUpdate) { window.__showUpdate(window.__pendingUpdate); window.__pendingUpdate = null; }
 checkUpdate(true);
+try { if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) navigator.serviceWorker.register('./sw.js'); } catch (e) { }
 })();
