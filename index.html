@@ -12,8 +12,11 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:#F5F4F0;color:#1F2733;font-size:15px;line-height:1.5}
-#app{max-width:560px;margin:0 auto;padding:14px 16px 96px;min-height:100vh}
+html{background:#F3F2ED}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:#F3F2ED;color:#1F2733;font-size:15px;line-height:1.5}
+/* 背景：柔和色晕（蓝 / 暖橙 / 绿） + 细点纹理，固定不随滚动 */
+body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;background-image:radial-gradient(680px 460px at 6% -6%,rgba(52,84,180,.20),rgba(52,84,180,0) 70%),radial-gradient(560px 400px at 104% 0%,rgba(242,169,59,.18),rgba(242,169,59,0) 70%),radial-gradient(640px 520px at 50% 112%,rgba(58,166,117,.16),rgba(58,166,117,0) 72%),radial-gradient(circle,rgba(33,60,102,.08) 1px,rgba(33,60,102,0) 1.5px);background-size:auto,auto,auto,22px 22px}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:14px 16px 96px;min-height:100vh}
 .top-row{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
 .date{font-size:13px;color:#7B8494}
 .local-pill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #E6E9EF;border-radius:99px;padding:3px 11px;font-size:12px;color:#4A5567}
@@ -332,15 +335,15 @@ table.gt td:first-child{width:80px;font-weight:600}
 <div id="modal" class="modal-mask"><div class="modal-box" id="modalBox"></div></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/SLOVO_BOOKS.js?v=7"></script>
-<script src="data/SLOVO_BOOK_ROWS.js?v=7"></script>
-<script src="data/SLOVO_SENTENCES.js?v=7"></script>
-<script src="data/SLOVO_AUDIO.js?v=7"></script>
-<script src="data/SLOVO_ROOTS.js?v=7"></script>
-<script src="data/SLOVO_DISCRIM.js?v=7"></script>
-<script src="data/SLOVO_GRAMMAR.js?v=7"></script>
-<script src="data/SLOVO_EXAMS.js?v=7"></script>
-<script src="data/SLOVO_MISC.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data/SLOVO_BOOKS.js?v=8"></script>
+<script src="data/SLOVO_BOOK_ROWS.js?v=8"></script>
+<script src="data/SLOVO_SENTENCES.js?v=8"></script>
+<script src="data/SLOVO_AUDIO.js?v=8"></script>
+<script src="data/SLOVO_ROOTS.js?v=8"></script>
+<script src="data/SLOVO_DISCRIM.js?v=8"></script>
+<script src="data/SLOVO_GRAMMAR.js?v=8"></script>
+<script src="data/SLOVO_EXAMS.js?v=8"></script>
+<script src="data/SLOVO_MISC.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
