@@ -1,7 +1,7 @@
 window.SLOVO_UPDATE = {
-  versionCode: 11,
-  versionName: "2.0.1",
+  versionCode: 12,
+  versionName: "2.0.2",
   apkUrl: "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   webUrl: "https://lsalsa123.github.io/slovo/",
-  notes: "2.0.1：学习资料更清晰——图片笔记改用高分辨率原图（2400px）、查看器加「放大」按钮；列表/阅读文字加大。"
+  notes: "2.0.2：学习资料改为按内容分模块——语法 / 学习方法 / 词汇·写作 / 高考真题 / 教材 / 听力·录音；文字直接在软件里读（去掉了图片笔记和文件列表）。"
 };
