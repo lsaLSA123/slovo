@@ -328,6 +328,26 @@ table.gt td:first-child{width:80px;font-weight:600}
 .fw-w{font-weight:700;font-size:15px;flex:none}
 .fw-m{font-size:12px;color:#5B6678;flex:1;min-width:0}
 .fw-more{font-size:12px;color:#7B8494;margin-top:4px}
+/* ---- 学习资料 ---- */
+.lib-chips{flex-wrap:wrap;gap:6px}
+.lib-chips .chip-btn{flex:none;padding:6px 10px;font-size:12px}
+.lib-list{display:flex;flex-direction:column;gap:8px;padding-bottom:20px}
+.lib-item{display:flex;align-items:center;gap:10px;background:#fff;border-radius:13px;padding:11px 12px;box-shadow:0 4px 12px rgba(31,45,76,.05);cursor:pointer}
+.li-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none;background:#E4EEF8;color:#2C5E96}
+.li-pdf{background:#FBE5E3;color:#C2473D}.li-doc,.li-docx{background:#E4EEF8;color:#2C5E96}.li-xls,.li-xlsx{background:#E2F3E8;color:#2E8A5A}.li-rar{background:#FBF0D6;color:#A6741A}.li-mp3{background:#EFE6F7;color:#6B4599}.li-jpg,.li-png{background:#FCEBD9;color:#C0691F}.li-json{background:#DFF1F0;color:#22807F}
+.li-main{flex:1;min-width:0}
+.li-title{font-size:14px;font-weight:600;color:#1F2733;line-height:1.35}
+.li-meta{font-size:11px;color:#8B93A1;margin-top:2px}
+.li-tag{font-size:10px;background:#E2F3E8;color:#2E8A5A;padding:2px 6px;border-radius:6px;flex:none}
+.li-go{color:#B0B8C6;font-size:18px;flex:none}
+.lib-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:20px}
+.lib-img-cell{background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 3px 9px rgba(31,45,76,.06)}
+.lib-img-cell img{width:100%;height:120px;object-fit:cover;display:block;background:#EEF0F4}
+.lib-img-cell span{display:block;font-size:10px;color:#7B8494;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-viewer{text-align:center}
+.lib-viewer-img{max-width:100%;max-height:66vh;border-radius:10px;display:block;margin:0 auto 8px}
+.lib-viewer-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#5B6678}
+.doc-text{font-size:14.5px;line-height:1.85;color:#26324A;word-break:break-word}
 </style>
 </head>
 <body>
@@ -335,15 +355,16 @@ table.gt td:first-child{width:80px;font-weight:600}
 <div id="modal" class="modal-mask"><div class="modal-box" id="modalBox"></div></div>
 <div id="toast" class="toast"></div>
 
-<script src="data/SLOVO_BOOKS.js?v=9"></script>
-<script src="data/SLOVO_BOOK_ROWS.js?v=9"></script>
-<script src="data/SLOVO_SENTENCES.js?v=9"></script>
-<script src="data/SLOVO_AUDIO.js?v=9"></script>
-<script src="data/SLOVO_ROOTS.js?v=9"></script>
-<script src="data/SLOVO_DISCRIM.js?v=9"></script>
-<script src="data/SLOVO_GRAMMAR.js?v=9"></script>
-<script src="data/SLOVO_EXAMS.js?v=9"></script>
-<script src="data/SLOVO_MISC.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="data/SLOVO_BOOKS.js?v=10"></script>
+<script src="data/SLOVO_BOOK_ROWS.js?v=10"></script>
+<script src="data/SLOVO_SENTENCES.js?v=10"></script>
+<script src="data/SLOVO_AUDIO.js?v=10"></script>
+<script src="data/SLOVO_ROOTS.js?v=10"></script>
+<script src="data/SLOVO_DISCRIM.js?v=10"></script>
+<script src="data/SLOVO_GRAMMAR.js?v=10"></script>
+<script src="data/SLOVO_EXAMS.js?v=10"></script>
+<script src="data/SLOVO_MISC.js?v=10"></script>
+<script src="data/SLOVO_LIBRARY.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
