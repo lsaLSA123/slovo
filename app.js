@@ -7,7 +7,8 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 11, name: '2.0.1' };
+var APP_VERSION = { code: 12, name: '2.0.2' };
+window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
@@ -32,7 +33,7 @@ var MODULES = [
   { k: '图', name: '分类速记', desc: '按词书成组记', c: 8, act: 'scenes' },
   { k: '混', name: '形近词 · 记忆法', desc: '45 组易混 · 173 条词源', c: 9, act: 'misc' },
   { k: '入', name: '批量导入词表', desc: '把书上的词导进来', c: 10, act: 'import' },
-  { k: '资', name: '学习资料', desc: '真题 · 教材 · 语法 · 笔记 108 份', c: 3, act: 'library' }
+  { k: '资', name: '学习资料', desc: '语法 · 方法 · 词汇 · 真题 · 教材', c: 3, act: 'library' }
 ];
 
 function esc(s) {
@@ -1514,6 +1515,18 @@ function selfCheck() {
 /* ================= 学习资料（来自手机文件，分类整理） ================= */
 var libUi = { cat: 'all' };
 function libData() { return window.SLOVO_LIBRARY || { cats: [], items: [] }; }
+function libEnsure() {
+  if (window.SLOVO_LIBRARY) return;
+  if (window.__libLoading) return;
+  window.__libLoading = true;
+  try {
+    var s = document.createElement('script');
+    s.src = 'data/SLOVO_LIBRARY.js?v=' + ((window.APP_VERSION && window.APP_VERSION.code) || APP_VERSION.code || 1);
+    s.onload = function () { window.__libLoading = false; if (route.name === 'library' || route.name === 'doc') render(); };
+    s.onerror = function () { window.__libLoading = false; toast('资料加载失败，请检查网络'); };
+    document.head.appendChild(s);
+  } catch (e) { window.__libLoading = false; }
+}
 function libItem(id) {
   var a = libData().items || [];
   for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
@@ -1528,9 +1541,13 @@ function openLibFile(it) {
   try { window.open(u, '_blank'); } catch (e) { location.href = u; }
 }
 function screenLibrary() {
+  if (!window.SLOVO_LIBRARY) {
+    libEnsure();
+    return subHead('学习资料') + '<div class="card empty"><div class="empty-title">正在加载资料…</div><div class="empty-desc">首次打开需要联网下载（约 2 MB）</div></div>';
+  }
   var lib = libData(), items = lib.items || [], cats = lib.cats || [];
   var html = subHead('学习资料', '<span class="subright">' + items.length + ' 份</span>');
-  html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">手机里的俄语资料已整理分类：真题、教材、语法、词汇、方法、图片笔记、录音。点开即看/听（PDF 用系统阅读器打开）。</div>';
+  html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">按内容分模块：语法、学习方法、词汇写作、高考真题、教材、听力录音。文字资料点开即在软件里读；有原 PDF 的也可用系统阅读器打开。</div>';
   html += '<div class="chips lib-chips"><div class="chip-btn ' + (libUi.cat === 'all' ? 'active' : '') + '" onclick="App.libCat(\'all\')">全部 ' + items.length + '</div>' + cats.map(function (c) {
     return '<div class="chip-btn ' + (libUi.cat === c.id ? 'active' : '') + '" onclick="App.libCat(\'' + c.id + '\')">' + esc(c.name) + ' ' + c.count + '</div>';
   }).join('') + '</div>';
@@ -1551,6 +1568,7 @@ function screenLibrary() {
   return html;
 }
 function screenDoc() {
+  if (!window.SLOVO_LIBRARY) { libEnsure(); return subHead('学习资料') + '<div class="card empty"><div class="empty-title">正在加载…</div></div>'; }
   var it = libItem(route.params && route.params.id);
   if (!it) return subHead('学习资料') + '<div class="card empty"><div class="empty-title">找不到这份资料</div></div>';
   var html = subHead(it.title);
