@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 10, name: '2.0.0' };
+var APP_VERSION = { code: 11, name: '2.0.1' };
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
@@ -1594,12 +1594,17 @@ var App = {
   back: back, switchTab: switchTab, go: function (n, p) { go(n, p); }, toast: toast,
   libCat: function (c) { libUi.cat = c; render(); window.scrollTo(0, 0); },
   libOpen: function (id) { var it = libItem(id); if (it) openLibFile(it); },
+  libZoom: function () {
+    var v = document.querySelector('.lib-viewer'); if (!v) return;
+    v.classList.toggle('zoom');
+    var b = document.getElementById('libZoomBtn'); if (b) b.innerText = v.classList.contains('zoom') ? '还原' : '放大';
+  },
   openLib: function (id) {
     var it = libItem(id); if (!it) return;
     if (it.text) { go('doc', { id: id }); return; }
     if (it.kind === 'image') {
       var box = document.getElementById('modalBox');
-      box.innerHTML = '<div class="lib-viewer"><img class="lib-viewer-img" src="' + esc(it.file) + '" alt=""><div class="lib-viewer-bar"><span>' + esc(it.title) + '</span><button class="btn btn-light" style="padding:6px 14px" onclick="App.closeModal()">关闭</button></div></div>';
+      box.innerHTML = '<div class="lib-viewer"><img class="lib-viewer-img" src="' + esc(it.file) + '" alt=""><div class="lib-viewer-bar"><span>' + esc(it.title) + '</span><span><button class="btn btn-light" id="libZoomBtn" style="padding:6px 12px;margin-right:6px" onclick="App.libZoom()">放大</button><button class="btn btn-light" style="padding:6px 14px" onclick="App.closeModal()">关闭</button></span></div></div>';
       document.getElementById('modal').classList.add('show');
       return;
     }
