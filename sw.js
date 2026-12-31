@@ -1,6 +1,6 @@
 /* Service Worker：让网页版可以离线打开 / 安装到桌面（PWA）。
  * 发版时把 VER 改成新版本号（和 index.html 的 ?v= 一致），旧缓存自动清掉。 */
-var VER = '9';
+var VER = '10';
 var CACHE = 'slovo-' + VER;
 var SHELL = [
   './',
@@ -16,6 +16,7 @@ var SHELL = [
   './data/SLOVO_GRAMMAR.js?v=' + VER,
   './data/SLOVO_EXAMS.js?v=' + VER,
   './data/SLOVO_MISC.js?v=' + VER,
+  './data/SLOVO_LIBRARY.js?v=' + VER,
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -39,8 +40,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  /* 版本检查 / 下载 APK：永远走网络，不缓存 */
-  if (url.pathname.slice(-10) === '/version.js' || url.pathname.slice(-11) === '/version.json' || url.pathname.indexOf('/apk/') >= 0) return;
+  /* 版本检查 / 下载 APK / 学习资料大文件：永远走网络，不缓存 */
+  if (url.pathname.slice(-10) === '/version.js' || url.pathname.slice(-11) === '/version.json' || url.pathname.indexOf('/apk/') >= 0 || url.pathname.indexOf('/docs/') >= 0) return;
 
   if (req.mode === 'navigate') {
     /* 页面：网络优先，断网用缓存 */
