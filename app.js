@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 9, name: '1.9.0' };
+var APP_VERSION = { code: 10, name: '2.0.0' };
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
 var VOWELS = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
@@ -31,7 +31,8 @@ var MODULES = [
   { k: '格', name: '变格速查', desc: '六格表 · 点词能发音', c: 7, act: 'cases' },
   { k: '图', name: '分类速记', desc: '按词书成组记', c: 8, act: 'scenes' },
   { k: '混', name: '形近词 · 记忆法', desc: '45 组易混 · 173 条词源', c: 9, act: 'misc' },
-  { k: '入', name: '批量导入词表', desc: '把书上的词导进来', c: 10, act: 'import' }
+  { k: '入', name: '批量导入词表', desc: '把书上的词导进来', c: 10, act: 'import' },
+  { k: '资', name: '学习资料', desc: '真题 · 教材 · 语法 · 笔记 108 份', c: 3, act: 'library' }
 ];
 
 function esc(s) {
@@ -1510,6 +1511,55 @@ function selfCheck() {
   toast(fixed ? '自检完成，已修复 ' + fixed + ' 处数据' : '自检完成，学习数据正常');
 }
 
+/* ================= 学习资料（来自手机文件，分类整理） ================= */
+var libUi = { cat: 'all' };
+function libData() { return window.SLOVO_LIBRARY || { cats: [], items: [] }; }
+function libItem(id) {
+  var a = libData().items || [];
+  for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+  return null;
+}
+function fmtSize(n) { n = n || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+var LIB_ICON = { pdf: 'PDF', doc: 'W', docx: 'W', xls: 'X', xlsx: 'X', rar: 'RAR', json: '{}', jpg: '图', png: '图', mp3: '音' };
+function libUrl(it) { try { return new URL(it.file, location.href).href; } catch (e) { return it.file; } }
+function openLibFile(it) {
+  var u = libUrl(it);
+  if (window.SlovoNative && window.SlovoNative.openUrl) { try { window.SlovoNative.openUrl(u); toast('正在用系统应用打开…'); return; } catch (e) { } }
+  try { window.open(u, '_blank'); } catch (e) { location.href = u; }
+}
+function screenLibrary() {
+  var lib = libData(), items = lib.items || [], cats = lib.cats || [];
+  var html = subHead('学习资料', '<span class="subright">' + items.length + ' 份</span>');
+  html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">手机里的俄语资料已整理分类：真题、教材、语法、词汇、方法、图片笔记、录音。点开即看/听（PDF 用系统阅读器打开）。</div>';
+  html += '<div class="chips lib-chips"><div class="chip-btn ' + (libUi.cat === 'all' ? 'active' : '') + '" onclick="App.libCat(\'all\')">全部 ' + items.length + '</div>' + cats.map(function (c) {
+    return '<div class="chip-btn ' + (libUi.cat === c.id ? 'active' : '') + '" onclick="App.libCat(\'' + c.id + '\')">' + esc(c.name) + ' ' + c.count + '</div>';
+  }).join('') + '</div>';
+  var cur = libUi.cat === 'all' ? null : cats.filter(function (c) { return c.id === libUi.cat; })[0];
+  if (cur) html += '<div class="small muted" style="margin:2px 2px 8px">' + esc(cur.desc) + '</div>';
+  var list = items.filter(function (it) { return libUi.cat === 'all' || it.cat === libUi.cat; });
+  if (libUi.cat === 'images') {
+    html += '<div class="lib-imgs">' + list.map(function (it) {
+      return '<div class="lib-img-cell" onclick="App.openLib(\'' + it.id + '\')"><img loading="lazy" src="' + esc(it.file) + '" alt=""><span>' + esc(it.title) + '</span></div>';
+    }).join('') + '</div>';
+    return html;
+  }
+  html += '<div class="lib-list">' + list.map(function (it) {
+    var ic = LIB_ICON[it.ext] || String(it.ext).toUpperCase();
+    var tag = it.text ? '<span class="li-tag">可在线阅读</span>' : '';
+    return '<div class="lib-item" onclick="App.openLib(\'' + it.id + '\')"><div class="li-ico li-' + esc(it.ext) + '">' + esc(ic) + '</div><div class="li-main"><div class="li-title">' + esc(it.title) + '</div><div class="li-meta">' + esc(String(it.ext).toUpperCase()) + ' · ' + fmtSize(it.size) + '</div></div>' + tag + '<div class="li-go">›</div></div>';
+  }).join('') + '</div>';
+  return html;
+}
+function screenDoc() {
+  var it = libItem(route.params && route.params.id);
+  if (!it) return subHead('学习资料') + '<div class="card empty"><div class="empty-title">找不到这份资料</div></div>';
+  var html = subHead(it.title);
+  html += '<div class="small muted" style="margin:2px 2px 8px">' + it.ext.toUpperCase() + ' · ' + fmtSize(it.size) + ' · 可在线阅读</div>';
+  html += '<div class="card doc-text">' + esc(it.text || '').replace(/\n/g, '<br>') + '</div>';
+  html += '<div style="margin:0 0 20px"><button class="btn btn-light" style="width:100%" onclick="App.libOpen(\'' + it.id + '\')">用系统应用打开原文件</button></div>';
+  return html;
+}
+
 /* ================= 渲染入口 ================= */
 function render() {
   var el = document.getElementById('app');
@@ -1531,6 +1581,8 @@ function render() {
     case 'scenes': html = screenScenes(); break;
     case 'misc': html = screenMisc(); break;
     case 'import': html = screenImport(); break;
+    case 'library': html = screenLibrary(); break;
+    case 'doc': html = screenDoc(); break;
     default: html = screenHome();
   }
   el.innerHTML = html;
@@ -1540,6 +1592,25 @@ function render() {
 var App = {
   /* 通用 */
   back: back, switchTab: switchTab, go: function (n, p) { go(n, p); }, toast: toast,
+  libCat: function (c) { libUi.cat = c; render(); window.scrollTo(0, 0); },
+  libOpen: function (id) { var it = libItem(id); if (it) openLibFile(it); },
+  openLib: function (id) {
+    var it = libItem(id); if (!it) return;
+    if (it.text) { go('doc', { id: id }); return; }
+    if (it.kind === 'image') {
+      var box = document.getElementById('modalBox');
+      box.innerHTML = '<div class="lib-viewer"><img class="lib-viewer-img" src="' + esc(it.file) + '" alt=""><div class="lib-viewer-bar"><span>' + esc(it.title) + '</span><button class="btn btn-light" style="padding:6px 14px" onclick="App.closeModal()">关闭</button></div></div>';
+      document.getElementById('modal').classList.add('show');
+      return;
+    }
+    if (it.kind === 'audio') {
+      var box2 = document.getElementById('modalBox');
+      box2.innerHTML = '<div class="modal-word" style="font-size:19px">' + esc(it.title) + '</div><div class="modal-mean" style="font-size:13px;color:#7B8494">' + fmtSize(it.size) + ' · 录音</div><audio controls autoplay style="width:100%;margin:10px 0" src="' + esc(it.file) + '"></audio><div class="row2"><button class="btn btn-light" onclick="App.closeModal()">关闭</button></div>';
+      document.getElementById('modal').classList.add('show');
+      return;
+    }
+    openLibFile(it);
+  },
   closeModal: closeModal,
   confirmDialogOk: function () { var cb = confirmCallback; closeModal(); if (cb) cb(); },
   doUpdate: function () {
