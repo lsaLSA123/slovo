@@ -1,7 +1,7 @@
 window.SLOVO_UPDATE = {
-  versionCode: 12,
-  versionName: "2.0.2",
+  versionCode: 13,
+  versionName: "2.0.3",
   apkUrl: "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   webUrl: "https://lsalsa123.github.io/slovo/",
-  notes: "2.0.2：学习资料改为按内容分模块——语法 / 学习方法 / 词汇·写作 / 高考真题 / 教材 / 听力·录音；文字直接在软件里读（去掉了图片笔记和文件列表）。"
+  notes: "2.0.3：资料拆成各自独立的页面——「语法专题」按俄语语法分类（动词/副动词/前置词/动词接格/数词/变格/时间表示法/语法大全）；「高考真题」单独一页（2001–2023 试卷+答案、听力）；「学习资料」只留词汇写作/学习方法/教材/录音。"
 };
