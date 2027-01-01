@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 13, name: '2.0.3' };
+var APP_VERSION = { code: 14, name: '2.0.4' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
