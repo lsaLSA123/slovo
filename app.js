@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 12, name: '2.0.2' };
+var APP_VERSION = { code: 13, name: '2.0.3' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -33,7 +33,9 @@ var MODULES = [
   { k: '图', name: '分类速记', desc: '按词书成组记', c: 8, act: 'scenes' },
   { k: '混', name: '形近词 · 记忆法', desc: '45 组易混 · 173 条词源', c: 9, act: 'misc' },
   { k: '入', name: '批量导入词表', desc: '把书上的词导进来', c: 10, act: 'import' },
-  { k: '资', name: '学习资料', desc: '语法 · 方法 · 词汇 · 真题 · 教材', c: 3, act: 'library' }
+  { k: '资', name: '学习资料', desc: '词汇 · 学习方法 · 教材 · 录音', c: 3, act: 'library' },
+  { k: '法', name: '语法专题', desc: '动词 · 副动词 · 前置词 · 接格 · 数词 · 变格', c: 4, act: 'ghub' },
+  { k: '卷', name: '高考真题', desc: '2001–2023 试卷 · 听力', c: 5, act: 'elib' }
 ];
 
 function esc(s) {
@@ -1522,7 +1524,7 @@ function libEnsure() {
   try {
     var s = document.createElement('script');
     s.src = 'data/SLOVO_LIBRARY.js?v=' + ((window.APP_VERSION && window.APP_VERSION.code) || APP_VERSION.code || 1);
-    s.onload = function () { window.__libLoading = false; if (route.name === 'library' || route.name === 'doc') render(); };
+    s.onload = function () { window.__libLoading = false; render(); };
     s.onerror = function () { window.__libLoading = false; toast('资料加载失败，请检查网络'); };
     document.head.appendChild(s);
   } catch (e) { window.__libLoading = false; }
@@ -1545,9 +1547,15 @@ function screenLibrary() {
     libEnsure();
     return subHead('学习资料') + '<div class="card empty"><div class="empty-title">正在加载资料…</div><div class="empty-desc">首次打开需要联网下载（约 2 MB）</div></div>';
   }
-  var lib = libData(), items = lib.items || [], cats = lib.cats || [];
+  var lib = libData();
+  /* 语法 / 高考真题 已各自单独成页，这里不再列出 */
+  var catExclude = { grammar: 1, exam: 1 };
+  var catsAll = (lib.cats || []).filter(function (c) { return !catExclude[c.id]; });
+  var itemsAll = (lib.items || []).filter(function (x) { return !catExclude[x.cat]; });
+  var cats = catsAll;
+  var items = itemsAll;
   var html = subHead('学习资料', '<span class="subright">' + items.length + ' 份</span>');
-  html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">按内容分模块：语法、学习方法、词汇写作、高考真题、教材、听力录音。文字资料点开即在软件里读；有原 PDF 的也可用系统阅读器打开。</div>';
+  html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">词汇写作、学习方法、教材原文、听力录音。（语法看「语法专题」、试卷看「高考真题」，各自单独入口）</div>';
   html += '<div class="chips lib-chips"><div class="chip-btn ' + (libUi.cat === 'all' ? 'active' : '') + '" onclick="App.libCat(\'all\')">全部 ' + items.length + '</div>' + cats.map(function (c) {
     return '<div class="chip-btn ' + (libUi.cat === c.id ? 'active' : '') + '" onclick="App.libCat(\'' + c.id + '\')">' + esc(c.name) + ' ' + c.count + '</div>';
   }).join('') + '</div>';
@@ -1578,6 +1586,46 @@ function screenDoc() {
   return html;
 }
 
+/* ---- 语法专题（按俄语语法分类） ---- */
+var ghubUi = { topic: 'all' };
+function screenGrammarHub() {
+  if (!window.SLOVO_LIBRARY) { libEnsure(); return subHead('语法专题') + '<div class="card empty"><div class="empty-title">正在加载资料…</div></div>'; }
+  var lib = libData();
+  var all = (lib.items || []).filter(function (x) { return x.cat === 'grammar'; });
+  var topics = lib.grammarTopics || [];
+  var html = subHead('语法专题', '<span class="subright">' + all.length + ' 篇</span>');
+  html += '<div class="chips lib-chips"><div class="chip-btn ' + (ghubUi.topic === 'all' ? 'active' : '') + '" onclick="App.ghubTopic(\'all\')">全部 ' + all.length + '</div>' + topics.map(function (t) {
+    return '<div class="chip-btn ' + (ghubUi.topic === t.id ? 'active' : '') + '" onclick="App.ghubTopic(\'' + t.id + '\')">' + esc(t.name) + ' ' + t.count + '</div>';
+  }).join('') + '</div>';
+  var cur = ghubUi.topic === 'all' ? null : topics.filter(function (t) { return t.id === ghubUi.topic; })[0];
+  if (cur && cur.desc) html += '<div class="small muted" style="margin:2px 2px 8px">' + esc(cur.desc) + '</div>';
+  var list = all.filter(function (x) { return ghubUi.topic === 'all' || x.topic === ghubUi.topic; });
+  html += '<div class="lib-list">' + list.map(function (it) {
+    var n = it.text ? Math.round((it.chars || it.text.length) / 100) / 10 : 0;
+    return '<div class="lib-item" onclick="App.openLib(\'' + it.id + '\')"><div class="li-ico li-docx">文</div><div class="li-main"><div class="li-title">' + esc(it.title) + '</div><div class="li-meta">' + (n ? n + ' 千字' : 'PDF') + ' · 可在线阅读</div></div><div class="li-go">›</div></div>';
+  }).join('') + '</div>';
+  return html;
+}
+
+/* ---- 高考真题（试卷） ---- */
+function screenExamLib() {
+  if (!window.SLOVO_LIBRARY) { libEnsure(); return subHead('高考真题') + '<div class="card empty"><div class="empty-title">正在加载资料…</div></div>'; }
+  var lib = libData();
+  var all = (lib.items || []).filter(function (x) { return x.cat === 'exam'; });
+  all.sort(function (a, b) {
+    function yr(x) { if (x.title.indexOf('听力') >= 0) return 9999; var m = /(\d{4})/.exec(x.title); return m ? +m[1] : 0; }
+    return yr(b) - yr(a);
+  });
+  var html = subHead('高考真题', '<span class="subright">' + all.length + ' 份</span>');
+  html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">2001–2023 年高考俄语试卷及参考答案（含听力真题）。点开在软件里读全文；想看原卷排版可点底部「用系统应用打开原文件」。</div>';
+  html += '<div class="lib-list">' + all.map(function (it) {
+    var isListen = it.title.indexOf('听力') >= 0;
+    var yr = isListen ? '听' : ((/(\d{4})/.exec(it.title) || ['', ''])[1] || '卷');
+    return '<div class="lib-item" onclick="App.openLib(\'' + it.id + '\')"><div class="li-ico li-pdf">' + yr + '</div><div class="li-main"><div class="li-title">' + esc(it.title) + '</div><div class="li-meta">' + (it.text ? Math.round((it.chars || it.text.length) / 100) / 10 + ' 千字 · 可在线阅读' : 'PDF') + '</div></div><div class="li-go">›</div></div>';
+  }).join('') + '</div>';
+  return html;
+}
+
 /* ================= 渲染入口 ================= */
 function render() {
   var el = document.getElementById('app');
@@ -1600,6 +1648,8 @@ function render() {
     case 'misc': html = screenMisc(); break;
     case 'import': html = screenImport(); break;
     case 'library': html = screenLibrary(); break;
+    case 'ghub': html = screenGrammarHub(); break;
+    case 'elib': html = screenExamLib(); break;
     case 'doc': html = screenDoc(); break;
     default: html = screenHome();
   }
@@ -1611,6 +1661,7 @@ var App = {
   /* 通用 */
   back: back, switchTab: switchTab, go: function (n, p) { go(n, p); }, toast: toast,
   libCat: function (c) { libUi.cat = c; render(); window.scrollTo(0, 0); },
+  ghubTopic: function (t) { ghubUi.topic = t; render(); window.scrollTo(0, 0); },
   libOpen: function (id) { var it = libItem(id); if (it) openLibFile(it); },
   libZoom: function () {
     var v = document.querySelector('.lib-viewer'); if (!v) return;
