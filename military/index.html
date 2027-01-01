@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-     -webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+     -webkit-text-size-adjust:100%}
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
 .top h1{font-size:16px;margin:0;padding:10px 14px 6px;line-height:1.35}
 .top h1 small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
@@ -32,6 +32,7 @@ button{flex:0 0 auto}
 input[type=search]{flex:1;min-width:150px}
 button.act{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 button:active{transform:scale(.97)}
+button.armed{background:#fde68a !important;color:#111827 !important;border-color:#f59e0b !important}
 .stat{font-size:13px;color:var(--muted);width:100%}
 .stat b{color:var(--ink)}
 .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px;width:100%}
@@ -71,31 +72,48 @@ mark{background:#fde68a;color:#111827;padding:0 2px;border-radius:3px}
 .exp.show{display:block}
 .exp .a{font-weight:800}
 .exp .src{color:var(--muted);font-size:12px}
+.badge{display:inline-block;font-size:11px;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.no{background:var(--badbg);color:var(--bad)}
+.badge.na{background:var(--bg);color:var(--muted)}
 .hide{display:none}
-.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:14px 0 30px}
-/* 真题 */
-.segs{display:flex;gap:6px;width:100%}
-.segs button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;padding:9px 4px;font-size:14px;font-weight:600}
-.segs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
-.meta{font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:4px 0 10px}
-h4.ptitle{font-size:15px;margin:18px 0 4px;padding-left:8px;border-left:4px solid var(--brand)}
-ol.ptext{margin:6px 0 8px;padding-left:22px}
-ol.ptext li{margin:4px 0}
-.hint{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
-.ver{position:fixed;right:10px;bottom:10px;z-index:30;font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 8px;opacity:.9}
-.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--brand);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
-.errbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#b91c1c;color:#fff;font-size:12px;padding:8px 10px;display:none;white-space:pre-wrap}
-button.armed{background:#fde68a !important;color:#111827 !important;border-color:#f59e0b !important}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 8px}
+/* 设置卡片 */
+.setupcard,.papercard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.setupcard label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.setupcard select{width:100%}
+.papercard h4{margin:0 0 4px;font-size:15.5px}
+.papercard p{margin:3px 0;font-size:13px;color:var(--muted)}
+.summary{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 14px;margin:10px 0;text-align:center}
+.summary .big{font-size:28px;font-weight:800}
+.summary .sub{color:var(--muted);font-size:13px;margin:4px 0 12px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+/* 考试全屏层 */
+.overlay{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column}
+.overlay.hide{display:none}
+.ovtop{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.ovtop button{padding:6px 10px;font-size:13px}
+.ovtitle{flex:1;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovtime{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 96px;width:100%;max-width:820px;margin:0 auto}
+.ovbar{position:fixed;left:0;right:0;bottom:0;z-index:71;background:var(--card);border-top:1px solid var(--line);
+       padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.ovbar .stat{flex:1;width:auto;margin:0;text-align:left}
+.ovbar button.act{padding:10px 20px}
+.ver{position:fixed;right:10px;bottom:10px;z-index:80;font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 8px;opacity:.9}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:90;background:var(--brand);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
+.errbar{position:fixed;left:0;right:0;bottom:0;z-index:95;background:#b91c1c;color:#fff;font-size:12px;padding:8px 10px;display:none;white-space:pre-wrap}
 </style>
 </head>
 <body>
 <div class="top">
-  <h1>合工大《军事理论》期末速查<small>开卷 · 判断 20 + 单选 50 + 多选 15 · 共 157 题 · 另附 2 套历年真题</small></h1>
+  <h1>合工大《军事理论》期末速查<small>开卷 · 模拟卷 100 分 · 真题 2 套 · 交卷后统一判分</small></h1>
   <div class="tabs">
     <button data-v="kp" class="on">知识点</button>
-    <button data-v="quiz">刷题</button>
-    <button data-v="exam">真题</button>
+    <button data-v="exam">模拟考</button>
+    <button data-v="past">真题</button>
     <button data-v="wrong">错题本</button>
   </div>
 </div>
@@ -109,51 +127,61 @@ button.armed{background:#fde68a !important;color:#111827 !important;border-color
   <div id="kplist"></div>
 </div>
 
-<!-- 刷题 -->
-<div class="wrap hide" id="v-quiz">
-  <div class="toolbar">
-    <select id="fch">
-      <option value="0">全部章节</option><option value="1">一 国防概述</option><option value="2">二 军事思想</option>
-      <option value="3">三 国际战略环境</option><option value="4">四 军事高技术</option><option value="5">五 信息化战争</option>
+<!-- 模拟考 -->
+<div class="wrap hide" id="v-exam">
+  <div class="setupcard">
+    <label>考试范围</label>
+    <select id="eScope">
+      <option value="0">全部章节</option>
+      <option value="1">第一章 国防概述</option><option value="2">第二章 军事思想</option>
+      <option value="3">第三章 国际战略环境</option><option value="4">第四章 军事高技术</option>
+      <option value="5">第五章 信息化战争</option>
     </select>
-    <select id="ftype">
-      <option value="all">全部题型</option><option value="judge">判断题</option><option value="single">单选题</option><option value="multi">多选题</option>
+    <label>卷型</label>
+    <select id="eType">
+      <option value="mock">期末模拟卷：判断 20 + 单选 50 + 多选 15（100 分）</option>
+      <option value="quick">快速小测：随机 30 题</option>
+      <option value="chapter">所选范围的全部题</option>
     </select>
-    <select id="fmode">
-      <option value="all">全部题目</option><option value="wrong">只刷错题</option><option value="todo">只刷未做</option>
-    </select>
-    <button id="shuffle" class="act">随机打乱</button>
-    <button id="reset">清空记录</button>
-    <span class="stat" id="stat"></span>
-    <div class="bar"><i id="barfill"></i></div>
+    <div style="margin-top:12px"><button id="eStart" class="act" style="width:100%">开始考试</button></div>
+    <div class="hint">作答过程中不显示答案；交卷后统一判分、显示解析，答错的题自动进错题本。</div>
   </div>
-  <div id="list"></div>
+  <div id="eLast"></div>
 </div>
 
 <!-- 真题 -->
-<div class="wrap hide" id="v-exam">
-  <div class="toolbar">
-    <div class="segs" id="examTabs"></div>
-    <button id="examReset">重做本卷</button>
-    <span class="stat" id="examstat"></span>
-    <div class="bar"><i id="exambar"></i></div>
-  </div>
-  <div class="hint">点击选项自动判分；多选题选好后点「提交答案」。</div>
-  <div id="exambox"></div>
+<div class="wrap hide" id="v-past">
+  <div class="hint">按原卷整卷作答，交卷后才显示答案和得分（客观题计分）。</div>
+  <div id="pastBody"></div>
 </div>
 
 <!-- 错题本 -->
 <div class="wrap hide" id="v-wrong">
   <div class="toolbar">
-    <select id="wfilter"><option value="all">全部错题</option><option value="quiz">只看题库</option><option value="exam">只看真题</option></select>
+    <select id="wfilter"><option value="all">全部错题</option><option value="quiz">只看模拟题库</option><option value="exam">只看真题</option></select>
     <button id="wclear">清空错题本</button>
     <span class="stat" id="wrongstat"></span>
   </div>
-  <div class="hint">题库和真题里答错的题会自动收进来。点「重做」可以再练一遍，答对后自动移出。</div>
+  <div class="hint">交卷后答错的题会自动收进来。点「重做」可以再练一遍，答对后自动移出。</div>
   <div id="wronglist"></div>
 </div>
 
 <div class="wrap"><div class="foot">数据来自课程《军事理论复习提要》与历年试卷扫描件 · 离线可用</div></div>
+
+<!-- 考试全屏层 -->
+<div class="overlay hide" id="overlay">
+  <div class="ovtop">
+    <button id="ovBack">‹ 返回</button>
+    <div class="ovtitle" id="ovTitle"></div>
+    <div class="ovtime" id="ovTime"></div>
+  </div>
+  <div class="ovbody" id="ovBody"></div>
+  <div class="ovbar" id="ovBar">
+    <button class="stat" id="ovJump" style="border:none;background:none;text-align:left;padding:4px 0"></button>
+    <button id="ovSubmit" class="act">交卷</button>
+  </div>
+</div>
+
 <span class="ver" id="ver">手机版</span>
 <button class="upd" id="updChip">有新版本，点此刷新</button>
 <div class="errbar" id="errbar"></div>
@@ -162,38 +190,69 @@ button.armed{background:#fde68a !important;color:#111827 !important;border-color
 const DATA = [{"id": "J01", "ch": 1, "t": "judge", "q": "国防的主体是国家。", "a": true, "e": "国防是国家为防备和抵抗侵略、制止武装颠覆、保卫国家主权统一领土完整和安全而进行的活动，主体是国家。|复习提要·第一章 1"}, {"id": "J02", "ch": 1, "t": "judge", "q": "我国的国防属于扩张型国防。", "a": false, "e": "我国奉行独立自主的外交政策、实行积极防御的国防战略，属于自卫型国防。|复习提要·第一章 2"}, {"id": "J03", "ch": 1, "t": "judge", "q": "瑞士、瑞典是中立型国防的典型代表。", "a": true, "e": "中立型国防采取和平中立的国防和外交政策，制定总体防御战略。|复习提要·第一章 2"}, {"id": "J04", "ch": 1, "t": "judge", "q": "日本、韩国的国防属于以美国为盟主建立的一元体联盟型国防。", "a": true, "e": "一元体联盟指一个大国处于盟主地位、其他国家从属，日韩即属此类。|复习提要·第一章 2"}, {"id": "J05", "ch": 1, "t": "judge", "q": "北约组织和独联体组织属于多元体联盟。", "a": true, "e": "多元体联盟各国基本处于伙伴关系，共同协商防卫大计。|复习提要·第一章 2"}, {"id": "J06", "ch": 1, "t": "judge", "q": "国防的对象是保卫国家主权、统一、领土完整和安全。", "a": false, "e": "这是国防的目的。国防的对象是防备和抵抗侵略、制止武装颠覆。|复习提要·第一章 1"}, {"id": "J07", "ch": 1, "t": "judge", "q": "孙子讲「兵者，国之大事」，其中包含着重战与慎战的国防思想。", "a": true, "e": "战争关系国家生死存亡，必须高度重视，故既要重战又要慎战。|复习提要·第一章 3"}, {"id": "J08", "ch": 1, "t": "judge", "q": "「足食足兵民信」是《孙子兵法》提出的国防思想。", "a": false, "e": "出自孔子，涵盖政治、经济、国防，用于国防即富国强兵。|复习提要·第一章 3"}, {"id": "J09", "ch": 1, "t": "judge", "q": "「以战止战」出自《司马法》。", "a": true, "e": "「以仁为本，以战止战」出自齐国军事家司马穰苴的《司马法》。|复习提要·第一章 3"}, {"id": "J10", "ch": 1, "t": "judge", "q": "「寓兵于农」的基本思想是「有虞则起为战卒，无事则散为农夫」。", "a": true, "e": "有事则征为战士，无事则归田务农。|复习提要·第一章 3"}, {"id": "J11", "ch": 1, "t": "judge", "q": "中国古代国防思想的突出局限性是「重防非攻」「重陆轻海」。", "a": true, "e": "以天朝大国自居，重防非攻、重陆轻海，缺少开发海洋的动力。|复习提要·第一章 3"}, {"id": "J12", "ch": 1, "t": "judge", "q": "中国国防历史表明，经济发展是国防巩固的根本。", "a": false, "e": "经济发展是国防强大的基础；政治开明是国防巩固的根本。|复习提要·第一章 4"}, {"id": "J13", "ch": 1, "t": "judge", "q": "国家统一和民族团结是国防强大的关键。", "a": true, "e": "凡统一团结则国防巩固强大，凡分裂则虚弱颓败。|复习提要·第一章 4"}, {"id": "J14", "ch": 1, "t": "judge", "q": "《武经七书》是北宋宋神宗下令编修的中国古代第一部军事教科书。", "a": true, "e": "成于北宋，为古代第一部军事教科书。|复习提要·第一章 5"}, {"id": "S01", "ch": 1, "t": "single", "q": "国防的主体是（ ）。", "o": ["政党", "国家", "军队", "政府"], "a": 1, "e": "国防的主体是国家。|复习提要·第一章 1"}, {"id": "S02", "ch": 1, "t": "single", "q": "我国国防的类型属于（ ）。", "o": ["扩张型", "联盟型", "中立型", "自卫型"], "a": 3, "e": "依靠自己力量维护国家安全与发展，实行积极防御，属自卫型国防。|复习提要·第一章 2"}, {"id": "S03", "ch": 1, "t": "single", "q": "国防的对象是（ ）。", "o": ["保卫国家主权、统一、领土完整和安全", "防备和抵抗侵略，制止武装颠覆", "发展经济、增强综合国力", "开展军事外交，参与国际安全合作"], "a": 1, "e": "A是国防的目的，B才是国防的对象。|复习提要·第一章 1"}, {"id": "S04", "ch": 1, "t": "single", "q": "「以战止战」一语出自（ ）。", "o": ["《孙子兵法》", "《司马法》", "《六韬》", "《尉缭子》"], "a": 1, "e": "「以仁为本，以战止战」，出自司马穰苴《司马法》。|复习提要·第一章 3"}, {"id": "S05", "ch": 1, "t": "single", "q": "「足食足兵民信」的提出者是（ ）。", "o": ["孔子", "孟子", "老子", "荀子"], "a": 0, "e": "出自孔子，用于国防即富国强兵、发展经济、加强军备。|复习提要·第一章 3"}, {"id": "S06", "ch": 1, "t": "single", "q": "下列国家中，属于中立型国防的是（ ）。", "o": ["美国", "日本", "瑞士", "韩国"], "a": 2, "e": "瑞士、瑞典是典型的中立型国防；美国是扩张型，日韩是一元体联盟型。|复习提要·第一章 2"}, {"id": "S07", "ch": 1, "t": "single", "q": "中国古代国防思想的主要局限性表现在（ ）。", "o": ["重防非攻、重陆轻海", "重攻轻守、重海轻陆", "崇尚武力扩张", "迷信武器装备"], "a": 0, "e": "以天朝大国自居，重防非攻、重陆轻海。|复习提要·第一章 3"}, {"id": "S08", "ch": 1, "t": "single", "q": "中国国防历史表明，国防强大的基础是（ ）。", "o": ["政治开明", "经济发展", "民族团结", "军事科技"], "a": 1, "e": "经济发展是基础，政治开明是根本，忧患意识是前提，统一团结是关键。|复习提要·第一章 4"}, {"id": "S09", "ch": 1, "t": "single", "q": "中国国防历史表明，国防巩固的根本是（ ）。", "o": ["经济发展", "政治开明", "兵制改革", "疆域广大"], "a": 1, "e": "政治开明是国防巩固的根本。|复习提要·第一章 4"}, {"id": "S10", "ch": 1, "t": "single", "q": "中国国防历史表明，国防发展的前提是（ ）。", "o": ["保持忧患意识", "扩充军备", "发展经济", "加强外交"], "a": 0, "e": "安而不忘危、存而不忘亡、治而不忘乱。|复习提要·第一章 4"}, {"id": "S11", "ch": 1, "t": "single", "q": "「寓兵于农」的基本含义是（ ）。", "o": ["有战事时征集为战士，无战事时散为农夫", "士兵平时训练、战时出征的职业军制", "全民皆兵、人人持械", "国家用募兵制替代征兵制"], "a": 0, "e": "「有虞则起为战卒，无事则散为农夫」。|复习提要·第一章 3"}, {"id": "S12", "ch": 1, "t": "single", "q": "《武经七书》的编修者是（ ）。", "o": ["宋神宗", "宋太祖", "唐太宗", "汉武帝"], "a": 0, "e": "北宋宋神宗下令编修的第一部军事教科书。|复习提要·第一章 5"}, {"id": "S13", "ch": 1, "t": "single", "q": "「富国强兵」思想较早由（ ）提出。", "o": ["管仲", "商鞅", "孙武", "韩非"], "a": 0, "e": "春秋时期齐国政治家管仲提出「富国强兵」。|复习提要·第一章 4"}, {"id": "S14", "ch": 1, "t": "single", "q": "「屯垦戍边」主要加强的是（ ）建设。", "o": ["边防", "海防", "空防", "民防"], "a": 0, "e": "屯垦戍边是古代加强边防建设的重要举措。|复习提要·第一章 3"}, {"id": "M01", "ch": 1, "t": "multi", "q": "国防的手段包括（ ）。", "o": ["军事活动", "与军事有关的政治、外交活动", "与军事有关的经济、科技活动", "与军事有关的教育活动"], "a": [0, 1, 2, 3], "e": "国防的手段是军事及与军事有关的政治、经济、外交、科技、教育等活动。|复习提要·第一章 1"}, {"id": "M02", "ch": 1, "t": "multi", "q": "国防的基本类型包括（ ）。", "o": ["扩张型", "联盟型", "中立型", "自卫型"], "a": [0, 1, 2, 3], "e": "扩张型、联盟型、中立型、自卫型四类齐备。|复习提要·第一章 2"}, {"id": "M03", "ch": 1, "t": "multi", "q": "下列属于中国古代国防思想的有（ ）。", "o": ["重战慎战", "寓兵于农", "足食足兵民信", "以战止战"], "a": [0, 1, 2, 3], "e": "另外还有「屯垦戍边」。|复习提要·第一章 3"}, {"id": "M04", "ch": 1, "t": "multi", "q": "中国古代国防思想的局限性表现在（ ）。", "o": ["以天朝大国自居", "重防非攻", "重陆轻海", "重视海洋扩张"], "a": [0, 1, 2], "e": "D与「重陆轻海」相反。|复习提要·第一章 3"}, {"id": "M05", "ch": 1, "t": "multi", "q": "中国国防历史给我们的启示有（ ）。", "o": ["经济发展是国防强大的基础", "政治开明是国防巩固的根本", "保持忧患意识是国防发展的前提", "国家统一和民族团结是国防强大的关键"], "a": [0, 1, 2, 3], "e": "四条启示全为原文。|复习提要·第一章 4"}, {"id": "M06", "ch": 1, "t": "multi", "q": "《武经七书》包括（ ）。", "o": ["《孙子兵法》", "《吴子》", "《司马法》", "《六韬》"], "a": [0, 1, 2, 3], "e": "还包括《尉缭子》《三略》《李卫公问对》。|复习提要·第一章 5"}, {"id": "J15", "ch": 2, "t": "judge", "q": "《孙子兵法》共十三篇，作者是春秋末期的孙武。", "a": true, "e": "十三篇，孙武所著，中国古代兵学圣典。|复习提要·第二章 1"}, {"id": "J16", "ch": 2, "t": "judge", "q": "《孙子兵法》的五战思想是重战、慎战、善战、物战、备战。", "a": true, "e": "五战思想是对孙子战争观的归纳。|复习提要·第二章 1"}, {"id": "J17", "ch": 2, "t": "judge", "q": "「主不可以怒而兴师，将不可以愠而致战」体现的是慎战思想。", "a": true, "e": "告诫国君与将帅要慎重对待战争。|复习提要·第二章 1"}, {"id": "J18", "ch": 2, "t": "judge", "q": "《孙子兵法》的「五事」指道、天、地、将、法。", "a": true, "e": "五事为道、天、地、将、法，是制胜的多因素。|复习提要·第二章 1"}, {"id": "J19", "ch": 2, "t": "judge", "q": "「五事」中的「道」指的是道路等地理条件。", "a": false, "e": "「道」就是政治。|复习提要·第二章 1"}, {"id": "J20", "ch": 2, "t": "judge", "q": "全胜战略思想是《孙子兵法》军事思想的精髓。", "a": true, "e": "全胜战略思想为孙子军事思想之精髓。|复习提要·第二章 2"}, {"id": "J21", "ch": 2, "t": "judge", "q": "「兵贵胜，不贵久」主张战争要持久。", "a": false, "e": "主张速胜速决，战争持久于经济、军事、政治均不利。|复习提要·第二章 3"}, {"id": "J22", "ch": 2, "t": "judge", "q": "「致人而不致于人」即争取主动、避免被动。", "a": true, "e": "致人即调动敌人，不致于人即不被敌人调动。|复习提要·第二章 3"}, {"id": "J23", "ch": 2, "t": "judge", "q": "毛泽东军事思想的核心是人民战争思想。", "a": true, "e": "人民战争思想是毛泽东军事思想的核心。|复习提要·第二章 7"}, {"id": "J24", "ch": 2, "t": "judge", "q": "人民战争的两个基本特征是战争的正义性和战争的广泛性。", "a": true, "e": "正义性是政治基础，广泛性是重要标志。|复习提要·第二章 7"}, {"id": "J25", "ch": 2, "t": "judge", "q": "人民战争的首要条件和政治基础是人民群众的支持。", "a": false, "e": "首要条件和政治基础是战争的正义性。|复习提要·第二章 7"}, {"id": "J26", "ch": 2, "t": "judge", "q": "毛泽东军事思想的活的灵魂是实事求是、群众路线、独立自主。", "a": true, "e": "与毛泽东思想活的灵魂一致。|复习提要·第二章 5"}, {"id": "J27", "ch": 2, "t": "judge", "q": "人民战争的战略战术主张「战略上藐视敌人，战术上重视敌人」。", "a": true, "e": "战略上树信心，战术上讲艺术。|复习提要·第二章 8"}, {"id": "J28", "ch": 2, "t": "judge", "q": "毛泽东认为战争是政治斗争的最高形式。", "a": true, "e": "战争是政治斗争的最高形式。|复习提要·第二章 6"}, {"id": "J29", "ch": 2, "t": "judge", "q": "人民战争思想认为战争胜负的决定因素是人不是物。", "a": true, "e": "理论根据之一。|复习提要·第二章 7"}, {"id": "J30", "ch": 2, "t": "judge", "q": "「关照全局，把握关节」中的「关节」指对战争胜负影响重大的关键性环节。", "a": true, "e": "关节即关键性环节。|复习提要·第二章 6"}, {"id": "J31", "ch": 2, "t": "judge", "q": "毛泽东军事思想成熟于抗日战争时期。", "a": true, "e": "形成于土地革命战争时期，成熟于抗日战争时期，解放战争时期和建国后继续发展。|常识补充"}, {"id": "J32", "ch": 2, "t": "judge", "q": "党的正确领导是人民战争胜利的必要条件。", "a": true, "e": "理论根据之一。|复习提要·第二章 7"}, {"id": "S15", "ch": 2, "t": "single", "q": "《孙子兵法》全书共（ ）篇。", "o": ["10", "13", "15", "18"], "a": 1, "e": "全书十三篇。|复习提要·第二章 1"}, {"id": "S16", "ch": 2, "t": "single", "q": "「兵者，国之大事，死生之地，存亡之道，不可不察也」体现的是（ ）。", "o": ["重战思想", "慎战思想", "善战思想", "备战思想"], "a": 0, "e": "开篇第一句，强调战争关系到国家生死存亡。|复习提要·第二章 1"}, {"id": "S17", "ch": 2, "t": "single", "q": "下列不属于《孙子兵法》「五战」思想的是（ ）。", "o": ["重战", "慎战", "速战", "备战"], "a": 2, "e": "五战思想为：重战、慎战、善战、物战、备战。|复习提要·第二章 1"}, {"id": "S18", "ch": 2, "t": "single", "q": "《孙子兵法》「五事」中居于首位的是（ ）。", "o": ["道", "天", "地", "将"], "a": 0, "e": "五事为道、天、地、将、法，道居首。|复习提要·第二章 1"}, {"id": "S19", "ch": 2, "t": "single", "q": "《孙子兵法》「五事」中的「道」是指（ ）。", "o": ["道路", "政治", "规律", "方法"], "a": 1, "e": "「道」就是政治。|复习提要·第二章 1"}, {"id": "S20", "ch": 2, "t": "single", "q": "「不战而屈人之兵，善之善者也」体现的军事思想是（ ）。", "o": ["全胜战略思想", "诡道制胜思想", "集中兵力思想", "速战速决思想"], "a": 0, "e": "全胜战略的理想境界。|复习提要·第二章 2"}, {"id": "S21", "ch": 2, "t": "single", "q": "《孙子兵法》全胜战略思想的精神实质是（ ）。", "o": ["以最小的代价获得最大的战争成果", "速战速决、兵贵神速", "以战止战、以暴制暴", "集中优势兵力、各个歼灭敌人"], "a": 0, "e": "力求以最小代价获最大战果。|复习提要·第二章 2"}, {"id": "S22", "ch": 2, "t": "single", "q": "「知彼知己，百战不殆」出自（ ）。", "o": ["《孙子兵法》", "《吴子》", "《司马法》", "《六韬》"], "a": 0, "e": "孙子指导战争的重要原则。|复习提要·第二章 3"}, {"id": "S23", "ch": 2, "t": "single", "q": "「致人而不致于人」的含义是（ ）。", "o": ["争取主动，避免被动", "以逸待劳，后发制人", "避实击虚，攻其不备", "兵贵神速，速战速决"], "a": 0, "e": "致人即调动敌人，不致于人即不被敌人调动。|复习提要·第二章 3"}, {"id": "S24", "ch": 2, "t": "single", "q": "「兵贵胜，不贵久」体现的是（ ）。", "o": ["速胜思想", "持久思想", "防御思想", "威慑思想"], "a": 0, "e": "战争持久，经济、军事、政治形势均不利。|复习提要·第二章 3"}, {"id": "S25", "ch": 2, "t": "single", "q": "下列不属于《孙子兵法》战略战术思想的是（ ）。", "o": ["知彼知己，百战不殆", "出奇制胜", "避实击虚", "三个世界的划分"], "a": 3, "e": "「三个世界」是毛泽东提出的国际战略划分，与《孙子》无关。|复习提要·第二章 3"}, {"id": "S26", "ch": 2, "t": "single", "q": "孙子提出「令之以文、齐之以武」，强调的是（ ）。", "o": ["爱兵与严格管理的高度统一", "以法治军、严刑峻法", "以德服人、不尚武力", "赏罚分明、重赏重罚"], "a": 0, "e": "强调治军艺术中爱兵与严格管理的统一。|复习提要·第二章 4"}, {"id": "S27", "ch": 2, "t": "single", "q": "毛泽东军事思想的核心是（ ）。", "o": ["人民战争思想", "人民军队建设理论", "积极防御思想", "十大军事原则"], "a": 0, "e": "人民战争思想是毛泽东军事思想的核心。|复习提要·第二章 7"}, {"id": "S28", "ch": 2, "t": "single", "q": "毛泽东指出，战争是（ ）。", "o": ["政治斗争的最高形式", "阶级斗争的唯一形式", "经济的直接延续", "外交手段的补充"], "a": 0, "e": "战争是政治斗争的最高形式。|复习提要·第二章 6"}, {"id": "S29", "ch": 2, "t": "single", "q": "人民战争的首要条件和政治基础是（ ）。", "o": ["战争的正义性", "战争的广泛性", "党的正确领导", "人民群众的支持"], "a": 0, "e": "正义性是实行人民战争的首要条件和政治基础。|复习提要·第二章 7"}, {"id": "S30", "ch": 2, "t": "single", "q": "人民战争的重要标志是（ ）。", "o": ["战争的广泛性", "战争的正义性", "战争的持久性", "战争的突然性"], "a": 0, "e": "要有广大人民群众支持和参加。|复习提要·第二章 7"}, {"id": "S31", "ch": 2, "t": "single", "q": "毛泽东军事思想中最精彩的部分是（ ）。", "o": ["人民战争的战略战术思想", "人民军队建设理论", "战争观和方法论", "国防建设理论"], "a": 0, "e": "是毛泽东高超战争指导艺术的结晶。|复习提要·第二章 8"}, {"id": "S32", "ch": 2, "t": "single", "q": "下列不属于毛泽东战争方法论内容的是（ ）。", "o": ["认识和把握战争规律", "主观指导必须符合客观实际", "着眼特点，着眼发展", "以城市为中心武装暴动"], "a": 3, "e": "战争方法论四方面还包括「关照全局，把握关节」。|复习提要·第二章 6"}, {"id": "S33", "ch": 2, "t": "single", "q": "毛泽东军事思想活的灵魂是（ ）。", "o": ["实事求是、群众路线、独立自主", "重战、慎战、善战", "积极防御、诱敌深入", "集中兵力、各个歼灭"], "a": 0, "e": "马列主义、毛泽东思想活的灵魂。|复习提要·第二章 5"}, {"id": "S34", "ch": 2, "t": "single", "q": "《孙子兵法》的现代价值不包括（ ）。", "o": ["战略思维的培育价值", "战略运筹的启迪价值", "科学管理的指导价值", "精确打击的技术价值"], "a": 3, "e": "现代价值三方面为战略思维、战略运筹、科学管理。|复习提要·第二章 4"}, {"id": "S35", "ch": 2, "t": "single", "q": "毛泽东军事思想的形成时期是（ ）。", "o": ["土地革命战争时期", "抗日战争时期", "解放战争时期", "新中国成立以后"], "a": 0, "e": "形成于土地革命战争时期，成熟于抗日战争时期。|常识补充"}, {"id": "M07", "ch": 2, "t": "multi", "q": "《孙子兵法》的「五战」思想包括（ ）。", "o": ["重战", "慎战", "善战", "物战"], "a": [0, 1, 2, 3], "e": "另有「备战」。|复习提要·第二章 1"}, {"id": "M08", "ch": 2, "t": "multi", "q": "《孙子兵法》的「五事」是指（ ）。", "o": ["道", "天", "地", "将"], "a": [0, 1, 2, 3], "e": "另有「法」。|复习提要·第二章 1"}, {"id": "M09", "ch": 2, "t": "multi", "q": "《孙子兵法》全胜战略的主要内容包括（ ）。", "o": ["占优势的军事实力", "充分的迎战准备", "严厉的惩罚手段", "「修道保法」的措施"], "a": [0, 1, 2, 3], "e": "四条原文。|复习提要·第二章 2"}, {"id": "M10", "ch": 2, "t": "multi", "q": "《孙子兵法》的战略战术思想包括（ ）。", "o": ["知彼知己，百战不殆", "致人而不致于人", "出奇制胜、避实击虚", "识众寡之用、因敌制胜"], "a": [0, 1, 2, 3], "e": "七方面还有「兵贵胜，不贵久」。|复习提要·第二章 3"}, {"id": "M11", "ch": 2, "t": "multi", "q": "《孙子兵法》的现代价值主要体现在（ ）。", "o": ["战略思维的培育价值", "战略运筹的启迪价值", "科学管理的指导价值", "战场情报的技术价值"], "a": [0, 1, 2], "e": "三方面。|复习提要·第二章 4"}, {"id": "M12", "ch": 2, "t": "multi", "q": "关于毛泽东军事思想的科学含义，下列表述正确的有（ ）。", "o": ["是马克思主义基本原理与中国革命战争具体实践相结合的产物", "是中国革命战争和军队建设实践经验的总结", "是以毛泽东为代表的中国共产党人集体智慧的结晶", "是毛泽东思想的重要组成部分"], "a": [0, 1, 2, 3], "e": "四条全为原文。|复习提要·第二章 5"}, {"id": "M13", "ch": 2, "t": "multi", "q": "毛泽东战争方法论（战争认识论）包括（ ）。", "o": ["认识和把握战争规律", "主观指导必须符合客观实际", "着眼特点，着眼发展", "关照全局，把握关节"], "a": [0, 1, 2, 3], "e": "四方面原文。|复习提要·第二章 6"}, {"id": "M14", "ch": 2, "t": "multi", "q": "人民战争思想的理论根据包括（ ）。", "o": ["人民群众是战争胜负的决定力量", "战争的正义性是实行人民战争的政治基础", "战争胜负的决定因素是人不是物", "党的正确领导是人民战争胜利的必要条件"], "a": [0, 1, 2, 3], "e": "四条原文。|复习提要·第二章 7"}, {"id": "M15", "ch": 2, "t": "multi", "q": "人民战争的战略战术思想包括（ ）。", "o": ["战略上藐视敌人，战术上重视敌人", "以保存自己、消灭敌人为目的的机动作战", "实行积极防御，反对消极防御", "集中优势兵力，各个歼灭敌人"], "a": [0, 1, 2, 3], "e": "四条原文。|复习提要·第二章 8"}, {"id": "M16", "ch": 2, "t": "multi", "q": "人民战争的两个基本特征是（ ）。", "o": ["战争的正义性", "战争的广泛性", "战争的持久性", "战争的残酷性"], "a": [0, 1], "e": "正义性与广泛性。|复习提要·第二章 7"}, {"id": "J33", "ch": 3, "t": "judge", "q": "国际战略环境是国际战略格局和国际战略形势的综合体现。", "a": true, "e": "是一个时期内世界各主要国家和政治集团战略上相互联系、相互作用、相互斗争所形成的。|复习提要·第三章 1"}, {"id": "J34", "ch": 3, "t": "judge", "q": "影响世界军事形势最重要的因素是大国之间的军事竞争。", "a": true, "e": "大国竞争是影响世界军事形势的最重要因素。|复习提要·第三章 2"}, {"id": "J35", "ch": 3, "t": "judge", "q": "影响当前世界军事安全最显性和直接的因素是领土领海争端。", "a": true, "e": "领土领海争端引发军事冲突与对抗。|复习提要·第三章 2"}, {"id": "J36", "ch": 3, "t": "judge", "q": "当今世界军事的总体格局是「一超多强」。", "a": true, "e": "美国是唯一超级军事大国，多样化趋势不可阻挡。|复习提要·第三章 3"}, {"id": "J37", "ch": 3, "t": "judge", "q": "中国周边最特殊的国家是俄罗斯。", "a": false, "e": "中国周边最特殊的国家是美国（非邻国却被算入周边）。|复习提要·第三章 4"}, {"id": "J38", "ch": 3, "t": "judge", "q": "中国周边各国经济发展水平极不平衡，文明类型多元。", "a": true, "e": "既有日本等发达经济体，也有最贫穷国家；四大文明体系并存。|复习提要·第三章 4"}, {"id": "J39", "ch": 3, "t": "judge", "q": "中国周边安全环境良好，不存在领土争端问题。", "a": false, "e": "周边特点之一是「领土问题复杂」。|复习提要·第三章 4"}, {"id": "J40", "ch": 3, "t": "judge", "q": "中国周边国家中，既有超级大国美国，也有军事实力仍居第二位的俄罗斯。", "a": true, "e": "周边「大国高度密集」。|复习提要·第三章 4"}, {"id": "S36", "ch": 3, "t": "single", "q": "影响世界军事形势最重要的因素是（ ）。", "o": ["大国之间的军事竞争", "领土领海争端", "民族宗教矛盾", "恐怖主义活动"], "a": 0, "e": "大国竞争是影响世界军事形势的最重要因素。|复习提要·第三章 2"}, {"id": "S37", "ch": 3, "t": "single", "q": "影响当前世界军事安全最显性和直接的因素是（ ）。", "o": ["领土领海争端", "大国军事竞争", "宗教极端主义", "地区军事强国崛起"], "a": 0, "e": "领土领海争端是最显性、最直接的因素。|复习提要·第三章 2"}, {"id": "S38", "ch": 3, "t": "single", "q": "「一超多强」格局中的「一超」指（ ）。", "o": ["美国", "俄罗斯", "日本", "欧盟"], "a": 0, "e": "美国是世界唯一超级军事大国。|复习提要·第三章 3"}, {"id": "S39", "ch": 3, "t": "single", "q": "中国周边最特殊的国家是（ ）。", "o": ["美国", "俄罗斯", "日本", "印度"], "a": 0, "e": "美国与中国没有共同边界，却是中国周边最特殊的国家。|复习提要·第三章 4"}, {"id": "S40", "ch": 3, "t": "single", "q": "下列不属于中国周边特点的是（ ）。", "o": ["范围不断拓展", "大国高度密集", "发展极不平衡", "地缘环境单一"], "a": 3, "e": "周边特点为：范围不断拓展、大国高度密集、发展极不平衡、文明类型多元、矛盾冲突众多、领土问题复杂。|复习提要·第三章 4"}, {"id": "S41", "ch": 3, "t": "single", "q": "世界上人口过亿的10个国家中，位于中国周边的有（ ）个。", "o": ["5", "6", "7", "8"], "a": 2, "e": "印、美、日、俄、巴、孟、印尼共7个。|复习提要·第三章 4"}, {"id": "S42", "ch": 3, "t": "single", "q": "除中国外，公开拥有核武器的六个国家中，属于中国邻国或亚太大国的有（ ）个。", "o": ["2", "3", "4", "5"], "a": 2, "e": "共4个。|复习提要·第三章 4"}, {"id": "S43", "ch": 3, "t": "single", "q": "营造良好周边安全环境，首先要（ ）。", "o": ["准确客观判断我国周边安全威胁程度", "大幅增加国防开支", "频繁举行军事演习", "加强思想教育、防止渗透"], "a": 0, "e": "第一位的措施是准确客观判断威胁程度。|复习提要·第三章 5"}, {"id": "S44", "ch": 3, "t": "single", "q": "下列属于当前世界军事形势主要特点的是（ ）。", "o": ["恐怖主义袭击与海盗活动相互交织", "世界大战一触即发", "军事同盟已经解体", "各国普遍裁减军队"], "a": 0, "e": "恐怖主义与海盗活动相互交织，消除非传统安全威胁任重道远。|复习提要·第三章 3"}, {"id": "M17", "ch": 3, "t": "multi", "q": "影响当今世界军事形势的主要因素有（ ）。", "o": ["大国之间军事竞争引起的地区和国际形势紧张", "领土领海争端引发的军事冲突和对抗", "民族、宗教矛盾引起的国家间的对立", "恐怖主义、民族分裂主义和宗教极端主义的影响"], "a": [0, 1, 2, 3], "e": "共有六个方面。|复习提要·第三章 2"}, {"id": "M18", "ch": 3, "t": "multi", "q": "当前世界军事形势的主要特点有（ ）。", "o": ["「一超多强」仍是总体格局，主要大国暗中较量加剧", "世界军事形势保持基本稳定，但局部地区军事关系仍紧张", "恐怖主义袭击与海盗活动相互交织", "各国军事合作与交流日趋多样"], "a": [0, 1, 2, 3], "e": "四条原文。|复习提要·第三章 3"}, {"id": "M19", "ch": 3, "t": "multi", "q": "中国周边的特点包括（ ）。", "o": ["范围不断拓展", "大国高度密集", "发展极不平衡", "文明类型多元"], "a": [0, 1, 2, 3], "e": "此外还有「矛盾冲突众多」「领土问题复杂」。|复习提要·第三章 4"}, {"id": "M20", "ch": 3, "t": "multi", "q": "营造良好周边安全环境的途径有（ ）。", "o": ["准确客观判断我国周边安全威胁程度", "重视思想教育，防止渗透与和平演变", "加强国防建设，提高我军实战能力和威慑能力", "大力发展经济，增强综合国力"], "a": [0, 1, 2, 3], "e": "四条原文。|复习提要·第三章 5"}, {"id": "J41", "ch": 4, "t": "judge", "q": "高技术战争是介于机械化战争与信息化战争之间的一种过渡型（混合型）常规战争形态。", "a": true, "e": "从战争形态演变过程理解，高技术战争具有阶段性。|复习提要·第四章 1"}, {"id": "J42", "ch": 4, "t": "judge", "q": "高技术战争的基本特征是透明、实时、精确、系统。", "a": true, "e": "四个词概括高技术战争基本特征。|复习提要·第四章 2"}, {"id": "J43", "ch": 4, "t": "judge", "q": "在「实时」的诸环节中，实时发现是前提，实时指挥控制是关键。", "a": true, "e": "实时发现→实时指挥控制→实时行动→实时评估反馈。|复习提要·第四章 2"}, {"id": "J44", "ch": 4, "t": "judge", "q": "精确制导武器是指直接命中概率在50%以上的制导武器。", "a": true, "e": "定义原文。|复习提要·第四章 3"}, {"id": "J45", "ch": 4, "t": "judge", "q": "直接命中是指武器的圆概率误差（CEP）小于该武器弹头的杀伤半径。", "a": true, "e": "定义原文，圆概率误差也叫圆公算偏差。|复习提要·第四章 3"}, {"id": "J46", "ch": 4, "t": "judge", "q": "导弹与精确制导弹药的最大区别在于是否具有动力装置。", "a": true, "e": "导弹有动力装置，精确制导弹药只有制导装置。|复习提要·第四章 4"}, {"id": "J47", "ch": 4, "t": "judge", "q": "精确制导弹药自身带有动力装置。", "a": false, "e": "精确制导弹药只有制导装置，没有动力装置，需借助火炮、飞机投放。|复习提要·第四章 4"}, {"id": "J48", "ch": 4, "t": "judge", "q": "战略导弹的射程在1000千米以上。", "a": true, "e": "战略导弹射程1000千米以上，包括中程、远程、洲际导弹。|复习提要·第四章 4"}, {"id": "J49", "ch": 4, "t": "judge", "q": "巡航导弹是预先设计好飞行轨迹的导弹。", "a": false, "e": "这是弹道导弹。巡航导弹依靠翼面气动力与制导控制系统控制和飞行轨迹。|复习提要·第四章 4"}, {"id": "J50", "ch": 4, "t": "judge", "q": "末制导炸弹被誉为「灵巧炸弹」。", "a": true, "e": "由飞机投放、带制导装置、能自动导向目标的滑翔式炸弹。|复习提要·第四章 4"}, {"id": "J51", "ch": 4, "t": "judge", "q": "命中概率高是精确制导武器最基本的特征，也是其名称的由来。", "a": true, "e": "名称的根本由来。|复习提要·第四章 5"}, {"id": "J52", "ch": 4, "t": "judge", "q": "精确制导武器虽然单价高，但作战效费比高。", "a": true, "e": "能在较短时间摧毁要害目标，缩短战争进程。|复习提要·第四章 5"}, {"id": "S45", "ch": 4, "t": "single", "q": "精确制导武器的直接命中概率在（ ）以上。", "o": ["30%", "50%", "70%", "90%"], "a": 1, "e": "直接命中概率50%以上。|复习提要·第四章 3"}, {"id": "S46", "ch": 4, "t": "single", "q": "导弹与精确制导弹药的最大区别是（ ）。", "o": ["动力装置", "制导方式", "射程远近", "战斗部类型"], "a": 0, "e": "导弹有动力装置，精确制导弹药没有。|复习提要·第四章 4"}, {"id": "S47", "ch": 4, "t": "single", "q": "导弹按作战任务可分为（ ）。", "o": ["战略导弹和战役战术导弹", "弹道导弹和巡航导弹", "常规导弹和核导弹", "地对地导弹和空对地导弹"], "a": 0, "e": "按作战任务分战略导弹与战役战术导弹；按飞行轨迹分弹道导弹与巡航导弹。|复习提要·第四章 4"}, {"id": "S48", "ch": 4, "t": "single", "q": "射程在1000千米以上、用于打击敌方战略目标的导弹是（ ）。", "o": ["战略导弹", "战役战术导弹", "巡航导弹", "末制导弹药"], "a": 0, "e": "战略导弹射程1000千米以上。|复习提要·第四章 4"}, {"id": "S49", "ch": 4, "t": "single", "q": "按飞行轨迹分类，导弹可分为（ ）。", "o": ["弹道导弹和巡航导弹", "战略导弹和战术导弹", "地对地导弹和空空导弹", "常规导弹和非常规导弹"], "a": 0, "e": "按飞行轨迹分为弹道导弹和巡航导弹。|复习提要·第四章 4"}, {"id": "S50", "ch": 4, "t": "single", "q": "「灵巧炸弹」是指（ ）。", "o": ["末制导炸弹", "巡航导弹", "制导炮弹", "末敏弹药"], "a": 0, "e": "末制导炸弹被誉为「灵巧炸弹」。|复习提要·第四章 4"}, {"id": "S51", "ch": 4, "t": "single", "q": "精确制导武器的主体是（ ）。", "o": ["导弹", "制导炮弹", "制导炸弹", "末敏弹药"], "a": 0, "e": "导弹类别最多、使用数量最大，是精确制导武器的主体。|复习提要·第四章 4"}, {"id": "S52", "ch": 4, "t": "single", "q": "下列不属于精确制导武器特点的是（ ）。", "o": ["目标命中概率高", "远程突防能力强", "作战效费比高", "造价低于普通弹药"], "a": 3, "e": "其造价远大于非制导武器，但效费比高。|复习提要·第四章 5"}, {"id": "S53", "ch": 4, "t": "single", "q": "下列不属于精确制导武器运用原则的是（ ）。", "o": ["精选目标体系", "精准高效打击", "全维整体联动", "全面饱和打击"], "a": 3, "e": "第四条原则是「实时精确评估」。|复习提要·第四章 6"}, {"id": "S54", "ch": 4, "t": "single", "q": "「实时」的四个环节中，处于关键地位的是（ ）。", "o": ["实时发现", "实时指挥控制", "实时行动", "实时评估反馈"], "a": 1, "e": "实时发现是前提，实时指挥控制是关键，实时行动是结果。|复习提要·第四章 2"}, {"id": "S55", "ch": 4, "t": "single", "q": "作战精确化给战争带来的变化不包括（ ）。", "o": ["极大地提高作战效能", "相对减少战斗附带损伤", "提高作战行动的可控性", "完全消除战争伤亡"], "a": 3, "e": "精确化不可能完全消除战争伤亡。|复习提要·第四章 2"}, {"id": "S56", "ch": 4, "t": "single", "q": "「实时」的后一个环节即下一轮实时反应的基础是（ ）。", "o": ["实时发现", "实时指挥控制", "实时行动", "实时评估反馈"], "a": 3, "e": "实时评估反馈是下一轮实时反应的基础。|复习提要·第四章 2"}, {"id": "M21", "ch": 4, "t": "multi", "q": "高技术战争的基本特征包括（ ）。", "o": ["透明", "实时", "精确", "系统"], "a": [0, 1, 2, 3], "e": "四个词。|复习提要·第四章 2"}, {"id": "M22", "ch": 4, "t": "multi", "q": "精确制导武器可分为（ ）两大类。", "o": ["导弹", "精确制导弹药", "核武器", "生物武器"], "a": [0, 1], "e": "导弹与精确制导弹药。|复习提要·第四章 4"}, {"id": "M23", "ch": 4, "t": "multi", "q": "精确制导弹药可分为（ ）。", "o": ["末制导弹药", "末敏弹药", "巡航导弹", "弹道导弹"], "a": [0, 1], "e": "末制导弹药与末敏弹药。|复习提要·第四章 4"}, {"id": "M24", "ch": 4, "t": "multi", "q": "战略导弹包括（ ）。", "o": ["中程导弹", "远程导弹", "洲际导弹", "近程导弹"], "a": [0, 1, 2], "e": "近程导弹即战役战术导弹，射程1000千米以下。|复习提要·第四章 4"}, {"id": "M25", "ch": 4, "t": "multi", "q": "精确制导武器的特点有（ ）。", "o": ["目标命中概率高", "远程突防能力强", "战场适应能力强", "人工智能化水平高、作战效费比高"], "a": [0, 1, 2, 3], "e": "五个特点。|复习提要·第四章 5"}, {"id": "M26", "ch": 4, "t": "multi", "q": "精确制导武器的运用原则有（ ）。", "o": ["精选目标体系", "精准高效打击", "全维整体联动", "实时精确评估"], "a": [0, 1, 2, 3], "e": "四条原则。|复习提要·第四章 6"}, {"id": "M27", "ch": 4, "t": "multi", "q": "「实时」包括的环节有（ ）。", "o": ["实时发现", "实时指挥控制", "实时行动", "实时评估反馈"], "a": [0, 1, 2, 3], "e": "四环节。|复习提要·第四章 2"}, {"id": "J53", "ch": 5, "t": "judge", "q": "信息化战争以夺取制信息权为核心目标。", "a": true, "e": "核心目标是夺取制信息权。|复习提要·第五章 1"}, {"id": "J54", "ch": 5, "t": "judge", "q": "信息化战争以信息对抗和知识对抗为主要对抗手段。", "a": true, "e": "定义原文。|复习提要·第五章 1"}, {"id": "J55", "ch": 5, "t": "judge", "q": "信息化战争是信息化社会的主要战争形态。", "a": true, "e": "定义原文。|复习提要·第五章 1"}, {"id": "J56", "ch": 5, "t": "judge", "q": "信息化战争中，军队指挥体制由「树」状向扁平型「网」状转变。", "a": true, "e": "适应信息化战争指挥控制的要求。|复习提要·第五章 2"}, {"id": "J57", "ch": 5, "t": "judge", "q": "信息化战争中各国军队的总体规模趋向扩大。", "a": false, "e": "由人力密集型转向技术密集型，规模趋向小型化、精干化。|复习提要·第五章 2"}, {"id": "J58", "ch": 5, "t": "judge", "q": "信息化战争的基本作战样式包括电子战、空间战、情报战、心理战、网络战、精确战。", "a": true, "e": "六种基本作战样式。|复习提要·第五章 3"}, {"id": "J59", "ch": 5, "t": "judge", "q": "扁平型「网」状指挥体制的结构特征是外形扁平、横向联通、纵横一体。", "a": true, "e": "结构特征原文。|复习提要·第五章 2"}, {"id": "J60", "ch": 5, "t": "judge", "q": "信息化战争是以人为中心、以信息与知识为主体的战争。", "a": true, "e": "培养信息化战争人才一节原文。|复习提要·第五章 4"}, {"id": "J61", "ch": 5, "t": "judge", "q": "信息化战争中，附带杀伤破坏被减到最低限度。", "a": true, "e": "定义中「附带杀伤破坏减到最低限度」。|复习提要·第五章 1"}, {"id": "J62", "ch": 5, "t": "judge", "q": "信息化战争条件下出现了网络战部队、太空战部队、特种战部队、心理战部队等新的作战部队。", "a": true, "e": "部队种类多元化。|复习提要·第五章 2"}, {"id": "S57", "ch": 5, "t": "single", "q": "信息化战争的核心目标是（ ）。", "o": ["夺取制信息权", "夺取决战权", "夺取制空权", "歼灭敌有生力量"], "a": 0, "e": "核心目标是夺取制信息权。|复习提要·第五章 1"}, {"id": "S58", "ch": 5, "t": "single", "q": "信息化战争的主要对抗手段是（ ）。", "o": ["信息对抗和知识对抗", "火力对抗", "电子对抗", "心理对抗"], "a": 0, "e": "信息对抗与知识对抗。|复习提要·第五章 1"}, {"id": "S59", "ch": 5, "t": "single", "q": "信息化战争中，指挥体制的发展方向是（ ）。", "o": ["由「树」状向扁平型「网」状转变", "由「网」状向「树」状转变", "由纵向向横向转变", "由集中向分散转变"], "a": 0, "e": "树状→网状的扁平化转变。|复习提要·第五章 2"}, {"id": "S60", "ch": 5, "t": "single", "q": "信息化战争中，军队规模的发展趋势是（ ）。", "o": ["小型化、精干化", "大型化、集团化", "数量扩张化", "规模维持不变"], "a": 0, "e": "技术密集型取代人力密集型。|复习提要·第五章 2"}, {"id": "S61", "ch": 5, "t": "single", "q": "信息化战争中，部队编组的发展趋势是（ ）。", "o": ["小型化、一体化、多能化、模块化", "大型化、单一化、专业化", "分散化、轻型化", "固定化、区域化"], "a": 0, "e": "部队编组小型、一体、多能和模块化。|复习提要·第五章 2"}, {"id": "S62", "ch": 5, "t": "single", "q": "信息化战争是（ ）社会的主要战争形态。", "o": ["信息化", "工业化", "农业", "后工业"], "a": 0, "e": "信息化社会的主要战争形态。|复习提要·第五章 1"}, {"id": "S63", "ch": 5, "t": "single", "q": "下列不属于信息化战争基本作战样式的是（ ）。", "o": ["电子战", "网络战", "心理战", "阵地战"], "a": 3, "e": "基本作战样式为电子战、空间战、情报战、心理战、网络战、精确战。|复习提要·第五章 3"}, {"id": "S64", "ch": 5, "t": "single", "q": "信息化战争中指挥体制的结构特征是（ ）。", "o": ["外形扁平、横向联通、纵横一体", "层级分明、逐级指挥", "纵向贯通、横向隔离", "集中统一、垂直领导"], "a": 0, "e": "结构特征原文。|复习提要·第五章 2"}, {"id": "M28", "ch": 5, "t": "multi", "q": "信息化战争的基本作战样式有（ ）。", "o": ["电子战", "空间战", "情报战", "心理战"], "a": [0, 1, 2, 3], "e": "还包括网络战、精确战。|复习提要·第五章 3"}, {"id": "M29", "ch": 5, "t": "multi", "q": "信息化战争带来的军队变化有（ ）。", "o": ["部队种类多元化", "军队规模趋向小型化", "军队编成高度一体化、指挥体制扁平化", "部队编组小型、一体、多能和模块化"], "a": [0, 1, 2, 3], "e": "还有「指挥与作战手段高度智能化，内部比例科学化」。|复习提要·第五章 2"}, {"id": "M30", "ch": 5, "t": "multi", "q": "信息化战争条件下加强国防建设的措施有（ ）。", "o": ["树立信息化战争的思维", "创立信息化战争的作战理论", "培养信息化战争所需人才", "加强武器装备研制，加速我军信息化建设"], "a": [0, 1, 2, 3], "e": "还要努力提升我军基于信息化作战的能力。|复习提要·第五章 4"}, {"id": "M31", "ch": 5, "t": "multi", "q": "信息化战争中出现的新的作战部队有（ ）。", "o": ["网络战部队", "太空战部队", "特种战部队", "心理战部队"], "a": [0, 1, 2, 3], "e": "部队种类多元化。|复习提要·第五章 2"}];
 const KP = [{"title": "第一章 国防概述", "html": "<h5>1. 国防的概念 ★★★</h5>\n<p><strong>国防</strong>：国家为<strong>防备和抵抗侵略</strong>，<strong>制止武装颠覆</strong>，<strong>保卫国家主权、统一、领土完整和安全</strong>，而进行的<strong>军事</strong>及<strong>与军事有关的政治、经济、外交、科技、教育</strong>等方面的活动。</p>\n<table><thead><tr><th>要素</th><th>内容</th><th>一句话记</th></tr></thead><tbody>\n<tr><td><strong>主体</strong></td><td><strong>国家</strong></td><td>谁来做</td></tr>\n<tr><td><strong>对象</strong></td><td><strong>防备和抵抗侵略、制止武装颠覆</strong></td><td>对谁做</td></tr>\n<tr><td><strong>目的</strong></td><td><strong>保卫国家主权、统一、领土完整和安全</strong></td><td>为了啥</td></tr>\n<tr><td><strong>手段</strong></td><td><strong>军事</strong>及与军事有关的<strong>政治、经济、外交、科技、教育</strong>等活动</td><td>怎么做</td></tr>\n</tbody></table>\n<p>⚠️ <strong>主体 = 国家</strong>（不是军队）；<strong>对象 ≠ 目的</strong>，考题最爱把两者对调。</p>\n<h5>2. 国防的四种类型 ★★★</h5>\n<table><thead><tr><th>类型</th><th>含义</th><th>代表国家/组织</th></tr></thead><tbody>\n<tr><td><strong>扩张型</strong></td><td>奉行霸权主义、侵略扩张，打着防卫幌子对别国侵略颠覆</td><td><strong>美国</strong>（在全球建 300 多个军事基地）</td></tr>\n<tr><td><strong>联盟型</strong></td><td>以结盟形式弥补自身力量不足</td><td><strong>一元体</strong>：<strong>日本、韩国</strong>（以美国为盟主）<br><strong>多元体</strong>：<strong>北约、独联体</strong>（伙伴关系、共同协商）</td></tr>\n<tr><td><strong>中立型</strong></td><td>和平中立的国防和外交政策，总体防御战略</td><td><strong>瑞士、瑞典</strong></td></tr>\n<tr><td><strong>自卫型</strong></td><td>依靠自己力量维护国家安全与发展</td><td><strong>中国</strong></td></tr>\n</tbody></table>\n<p><strong>中国</strong>：奉行<strong>独立自主</strong>的外交政策，实行<strong>积极防御</strong>的国防战略 → <strong>全民自卫型</strong>（自卫型）。</p>\n<p>⚠️ 中国国防目标：<strong>保卫国家主权和领土完整，维护世界和平与发展</strong>；战略边疆与地理边疆一致。</p>\n<h5>3. 中国古代国防思想（五条）★★★</h5>\n<table><thead><tr><th>思想</th><th>出处 / 关键词</th></tr></thead><tbody>\n<tr><td><strong>重战慎战</strong></td><td>孙子「<strong>兵者，国之大事</strong>」——既重战又要慎战</td></tr>\n<tr><td><strong>寓兵于农</strong></td><td>「<strong>有虞则起为战卒，无事则散为农夫</strong>」——有战事征集、无事归农</td></tr>\n<tr><td><strong>足食足兵民信</strong></td><td>出自<strong>孔子</strong>（⚠️ 不是《孙子兵法》；用于国防即<strong>富国强兵</strong>）</td></tr>\n<tr><td><strong>以战止战</strong></td><td>「以仁为本，以战止战」，出自<strong>《司马法》</strong>（司马穰苴）</td></tr>\n<tr><td><strong>屯垦戍边</strong></td><td>古代加强<strong>边防</strong>建设的重要举措（屯田垦殖 + 保卫边疆）</td></tr>\n</tbody></table>\n<h5>4. 古代国防思想的局限性 ★★</h5>\n<p><strong>以天朝大国自居</strong>，突出表现为两条：<strong>重防非攻</strong>、<strong>重陆轻海</strong>。</p>\n<p>（原因：农耕经济、威胁主要来自北方游牧民族、战场主要在陆地）</p>\n<h5>5. 中国国防历史的四点启示 ★★★（多选常考）</h5>\n<table><thead><tr><th>结论</th><th>关键属性</th></tr></thead><tbody>\n<tr><td><strong>经济发展</strong>是国防强大的<strong>基础</strong></td><td>基础 ↔ 经济</td></tr>\n<tr><td><strong>政治开明</strong>是国防巩固的<strong>根本</strong></td><td>根本 ↔ 政治</td></tr>\n<tr><td><strong>保持忧患意识</strong>是国防发展的<strong>前提</strong></td><td>前提 ↔ 忧患</td></tr>\n<tr><td><strong>国家统一和民族团结</strong>是国防强大的<strong>关键</strong></td><td>关键 ↔ 统一团结</td></tr>\n</tbody></table>\n<p>⚠️ 四组对应<strong>不能张冠李戴</strong>：「经济发展是基础、政治开明是根本、忧患意识是前提、统一团结是关键」。</p>\n<h5>6. 《武经七书》★★</h5>\n<p><strong>《孙子兵法》《吴子》《司马法》《六韬》《尉缭子》《三略》《李卫公问对》</strong></p>\n<ul>\n<li>编修：<strong>北宋宋神宗</strong>下令</li>\n<li>地位：中国古代<strong>第一部军事教科书</strong></li>\n<li>记忆口诀：<strong>孙吴司马六，尉缭三略李卫公</strong></li>\n<li>⚠️ 《<strong>孙膑兵法</strong>》<strong>不在</strong>其中（常见干扰项）</li>\n</ul>\n<hr>"}, {"title": "第二章 军事思想", "html": "<h5>1. 《孙子兵法》★★★</h5>\n<h6>1.1 基本信息</h6>\n<ul>\n<li>作者：<strong>孙武</strong>（春秋末期）；全书 <strong>13 篇</strong>；被誉为「兵学圣典」</li>\n</ul>\n<h6>1.2 五战思想（对战争的看法）★★★</h6>\n<p><strong>重战 · 慎战 · 善战 · 物战 · 备战</strong></p>\n<table><thead><tr><th>思想</th><th>代表句</th></tr></thead><tbody>\n<tr><td><strong>重战</strong></td><td>「<strong>兵者，国之大事，死生之地，存亡之道，不可不察也</strong>」</td></tr>\n<tr><td><strong>慎战</strong></td><td>「主不可以怒而兴师，将不可以愠而致战」</td></tr>\n<tr><td><strong>善战</strong></td><td>多因素制胜（五事）、「庙算」制胜、<strong>「诡道」</strong>制胜</td></tr>\n<tr><td><strong>物战</strong></td><td>物质条件是战争的基础（战争与经济的关系）</td></tr>\n<tr><td><strong>备战</strong></td><td>战争关系国家存亡，必须充分准备</td></tr>\n</tbody></table>\n<h6>1.3 五事 · 七计 ★★</h6>\n<ul>\n<li><strong>五事</strong>：<strong>道、天、地、将、法</strong> —— <strong>「道」就是政治</strong>（列首位）</li>\n<li><strong>七计</strong>：主孰有道、将孰有能、天地孰得、法令孰行、兵众孰强、士卒孰练、赏罚孰明</li>\n</ul>\n<h6>1.4 全胜战略思想 ★★★</h6>\n<ul>\n<li>地位：<strong>《孙子兵法》军事思想的精髓</strong></li>\n<li>理想境界：「<strong>不战而屈人之兵，善之善者也</strong>」</li>\n<li>精髓句：「<strong>兵不顿而利可全</strong>」</li>\n<li>精神实质：<strong>以最小的代价获得最大的战争成果</strong></li>\n<li>主要内容（<strong>4 条</strong>）：① 占优势的<strong>军事实力</strong> ② 充分的<strong>迎战准备</strong> ③ 严厉的<strong>惩罚手段</strong> ④ <strong>「修道保法」</strong>的措施</li>\n</ul>\n<h6>1.5 战略战术思想（7 条）★★★（多选常考）</h6>\n<p>① <strong>知彼知己，百战不殆</strong> ② <strong>兵贵胜，不贵久</strong>（速胜） ③ <strong>致人而不致于人</strong>（争取主动、避免被动） ④ <strong>出奇制胜</strong> ⑤ <strong>避实击虚</strong> ⑥ <strong>识众寡之用</strong> ⑦ <strong>因敌制胜，因地制胜</strong></p>\n<h6>1.6 现代价值（3 条）★★</h6>\n<p>① <strong>战略思维</strong>的培育价值（辩证思维、系统思维、尚中思维）</p>\n<p>② <strong>战略运筹</strong>的启迪价值（应对危机用庙算与用间；战争控制用伐谋伐交、战争准备、战略威慑；打赢战争用以奇用兵、以实击虚、以迂为直）</p>\n<p>③ <strong>科学管理</strong>的指导价值（「<strong>令之以文、齐之以武</strong>」= <strong>爱兵与严格管理的高度统一</strong>；强调「素行」即平时养成）</p>\n<h5>2. 毛泽东军事思想 ★★★</h5>\n<h6>2.1 科学含义（4 条）★★</h6>\n<p>① <strong>马克思主义基本原理与中国革命战争具体实践相结合的产物</strong></p>\n<p>② 中国革命战争和军队建设<strong>实践经验的总结</strong></p>\n<p>③ 以毛泽东为代表的中国共产党人<strong>集体智慧的结晶</strong></p>\n<p>④ <strong>毛泽东思想的重要组成部分</strong></p>\n<h6>2.2 战争观 ★★</h6>\n<ul>\n<li>战争是<strong>政治斗争的最高形式</strong></li>\n<li>支持<strong>正义战争</strong>，反对<strong>非正义战争</strong></li>\n<li>革命战争是中国革命<strong>必由之路</strong></li>\n</ul>\n<h6>2.3 战争方法论（战争认识论，4 条）★★</h6>\n<p>① <strong>认识和把握战争规律</strong>（研究中国革命战争的<strong>特殊规律</strong>）</p>\n<p>② <strong>主观指导必须符合客观实际</strong>（勤于调查研究；正确的思维方法；发挥主观能动性）</p>\n<p>③ <strong>着眼特点，着眼发展</strong></p>\n<p>④ <strong>关照全局，把握关节</strong>（<strong>「关节」= 对战争胜负影响重大的关键性环节</strong>）</p>\n<h6>2.4 人民战争思想（核心）★★★</h6>\n<ul>\n<li>定义：<strong>广大人民群众为反抗阶级压迫或抵御外敌入侵而组织和武装起来进行的战争</strong></li>\n<li><strong>两个基本特征</strong>：</li>\n</ul>\n<p>  - <strong>正义性</strong> —— <strong>首要条件和政治基础</strong></p>\n<p>  - <strong>广泛性</strong> —— <strong>重要标志</strong>（要有广大人民群众支持和参加）</p>\n<ul>\n<li><strong>理论根据（4 条）</strong>：</li>\n</ul>\n<p>  ① <strong>人民群众是战争胜负的决定力量</strong></p>\n<p>  ② <strong>战争的正义性是实行人民战争的政治基础</strong></p>\n<p>  ③ <strong>战争胜负的决定因素是人不是物</strong></p>\n<p>  ④ <strong>党的正确领导是人民战争胜利的必要条件</strong></p>\n<h6>2.5 人民战争的战略战术（最精彩的部分，4 条）★★★</h6>\n<p>① <strong>战略上藐视敌人，战术上重视敌人</strong></p>\n<p>② 以<strong>保存自己、消灭敌人</strong>为目的的<strong>机动作战</strong></p>\n<p>③ <strong>实行积极防御，反对消极防御</strong></p>\n<p>④ <strong>集中优势兵力，各个歼灭敌人</strong></p>\n<h6>2.6 活的灵魂 ★★</h6>\n<p><strong>实事求是、群众路线、独立自主</strong></p>\n<hr>"}, {"title": "第三章 国际战略环境", "html": "<h5>1. 国际战略环境的含义 ★★</h5>\n<p>一个时期内世界各主要国家和政治集团通过战略上<strong>相互联系、相互作用、相互斗争</strong>所形成的<strong>国际战略格局</strong>和<strong>国际战略形势</strong>的综合体现。</p>\n<h5>2. 影响世界军事形势的六大因素 ★★</h5>\n<p>① <strong>大国之间军事竞争</strong>引起的地区和国际形势紧张 → <strong>最重要因素</strong></p>\n<p>② <strong>领土领海争端</strong>引发的军事冲突和对抗 → <strong>最显性、最直接的因素</strong></p>\n<p>③ 民族、宗教矛盾引起的国家间对立</p>\n<p>④ 贫困地区受新势力、新思潮影响引起的社会动乱和军事动荡</p>\n<p>⑤ <strong>恐怖主义、民族分裂主义和宗教极端主义</strong>对地区稳定的影响</p>\n<p>⑥ 地区军事强国与超级大国矛盾引起的地区军事紧张</p>\n<h5>3. 当前世界军事形势的四个特点 ★★</h5>\n<p>① <strong>「一超多强」</strong>仍是总体格局；<strong>美国</strong>是唯一超级军事大国；大国竞争加剧，<strong>网络和太空军事化</strong>趋势显现</p>\n<p>② 世界军事形势<strong>基本稳定</strong>，但<strong>局部地区军事关系仍然紧张</strong>，冲突和摩擦接连不断</p>\n<p>③ <strong>恐怖主义袭击与海盗活动相互交织</strong>，消除非传统安全威胁任重道远</p>\n<p>④ 各国军事合作与交流日趋多样</p>\n<h5>4. 中国周边的六大特点 ★★★</h5>\n<p>① <strong>范围不断拓展</strong> ② <strong>大国高度密集</strong> ③ <strong>发展极不平衡</strong> ④ <strong>文明类型多元</strong> ⑤ <strong>矛盾冲突众多</strong> ⑥ <strong>领土问题复杂</strong></p>\n<p><strong>必须记住的数字与「之最」</strong>：</p>\n<ul>\n<li>中国周边<strong>最特殊的国家</strong>：<strong>美国</strong>（无共同边界却在周边）⚠️ 不是俄罗斯</li>\n<li>人口过亿的 10 个国家中，<strong>7 个</strong>在中国周边（印、美、日、俄、巴、孟、印尼）</li>\n<li>除中国外公开拥有核武器的 6 国中，<strong>4 个</strong>是中国邻国或亚太大国</li>\n<li>周边大国：美国（唯一超级大国）、俄罗斯（军力第二）、日本（经济第二）、印度</li>\n<li>文明多元：儒家文明、佛教文明、基督教文明、伊斯兰文明并存</li>\n</ul>\n<h5>5. 营造良好周边安全环境的四条途径 ★★</h5>\n<p>① <strong>准确客观判断我国周边安全威胁程度</strong>（和平与发展仍是时代主题；相互依赖加深；综合国力今非昔比）</p>\n<p>② <strong>重视思想教育，防止渗透与和平演变</strong>（积极引导民意，严防「决策干扰」；揭示本质，避免跌入「战略陷阱」）</p>\n<p>③ <strong>加强国防建设，提高我军实战能力和威慑能力</strong>（适当增加投入；贴近实战军演；军种建设有所侧重）</p>\n<p>④ <strong>大力发展经济，增强综合国力</strong></p>\n<hr>"}, {"title": "第四章 军事高技术", "html": "<h5>1. 高技术战争 ★★</h5>\n<ul>\n<li>理解角度：从技术应用程度看具有<strong>广泛性</strong>；从战争形态演变看具有<strong>阶段性</strong></li>\n<li>定性：<strong>介于机械化战争与信息化战争之间的一种过渡型（混合型）常规战争形态</strong></li>\n</ul>\n<h5>2. 高技术战争的四个基本特征 ★★★</h5>\n<p><strong>透明 · 实时 · 精确 · 系统</strong></p>\n<table><thead><tr><th>特征</th><th>要点</th></tr></thead><tbody>\n<tr><td><strong>透明</strong></td><td>拨开战争迷雾，实现<strong>战场透明化</strong></td></tr>\n<tr><td><strong>实时</strong></td><td>对<strong>反应速度</strong>的描绘：<strong>实时发现（前提）→ 实时指挥控制（关键）→ 实时行动（结果）→ 实时评估反馈（下一轮反应的基础）</strong></td></tr>\n<tr><td><strong>精确</strong></td><td>精确打击成为主要作战方式；<strong>精确化三作用</strong>：① 极大提高作战效能 ② 相对减少附带损伤 ③ 提高作战行动的可控性</td></tr>\n<tr><td><strong>系统</strong></td><td>战争领域内的<strong>系统集成</strong>，体系对抗</td></tr>\n</tbody></table>\n<h5>3. 精确制导武器 ★★★</h5>\n<ul>\n<li><strong>定义</strong>：<strong>直接命中概率在 50% 以上</strong>的制导武器</li>\n<li><strong>直接命中</strong> = 武器的<strong>圆概率误差（CEP，圆公算偏差）小于该武器弹头的杀伤半径</strong></li>\n</ul>\n<p><strong>分类（记结构）</strong>：</p>\n<table><thead><tr><th>大类</th><th>区别</th><th>细分</th></tr></thead><tbody>\n<tr><td><strong>导弹</strong></td><td><strong>有动力装置</strong></td><td>按作战任务：<strong>战略导弹</strong>（射程 <strong>1000 千米以上</strong>：<strong>中程、远程、洲际</strong>）／<strong>战役战术导弹</strong>（近程，1000 千米以下）<br>按飞行轨迹：<strong>弹道导弹</strong>／<strong>巡航导弹</strong></td></tr>\n<tr><td><strong>精确制导弹药</strong></td><td><strong>只有制导装置，没有动力装置</strong>（靠火炮、飞机投放）</td><td><strong>末制导弹药</strong>（末制导炸弹 = <strong>「灵巧炸弹」</strong>、末制导炮弹、弹道修正炮弹）／<strong>末敏弹药</strong>（装有<strong>目标敏感器</strong>，反装甲、反集群目标）</td></tr>\n</tbody></table>\n<ul>\n<li><strong>导弹</strong>是精确制导武器的<strong>主体</strong>（类别最多、使用数量最大）</li>\n<li>末制导炸弹 =「<strong>灵巧炸弹</strong>」：<strong>由飞机投放、带有制导装置、能自动导向目标的滑翔式炸弹</strong></li>\n</ul>\n<p><strong>五个特点（多选常考）</strong> ★★★</p>\n<p>① <strong>目标命中概率高</strong>（<strong>最基本特征、名称的由来</strong>）</p>\n<p>② <strong>远程突防能力强</strong></p>\n<p>③ <strong>战场适应能力强</strong></p>\n<p>④ <strong>人工智能化水平高</strong></p>\n<p>⑤ <strong>作战效费比高</strong></p>\n<p><strong>四条运用原则（多选常考）</strong> ★★★</p>\n<p>① <strong>精选目标体系</strong> ② <strong>精准高效打击</strong> ③ <strong>全维整体联动</strong> ④ <strong>实时精确评估</strong></p>\n<hr>"}, {"title": "第五章 信息化战争", "html": "<h5>1. 信息化战争的定义 ★★★</h5>\n<p>在<strong>信息时代核威慑条件下</strong>，以大量装备和使用信息化武器装备的<strong>信息化军队</strong>为主体，以<strong>信息化战争理论</strong>为指导，在信息化网络化多维战场上展开的，以<strong>夺取制信息权</strong>为核心目标，以<strong>信息对抗和知识对抗</strong>为主要对抗手段，<strong>附带杀伤破坏减到最低限度</strong>的<strong>多军兵种一体化</strong>战争。</p>\n<p>→ 是<strong>信息化社会</strong>的主要战争形态。</p>\n<p>关键词串记：<strong>核威慑条件 → 信息化军队 → 夺取制信息权 → 信息对抗 + 知识对抗 → 附带破坏最低 → 多军兵种一体化</strong></p>\n<h5>2. 信息化战争带来的军队变化（5 条）★★</h5>\n<p>① <strong>部队种类多元化</strong>（<strong>网络战、太空战、特种战、心理战</strong>部队）</p>\n<p>② <strong>军队规模趋向小型化</strong>（<strong>人力密集型 → 技术密集型</strong>）</p>\n<p>③ <strong>军队编成高度一体化，指挥体制扁平化</strong>（<strong>「树」状 → 扁平型「网」状</strong>；结构特征：<strong>外形扁平、横向联通、纵横一体</strong>）</p>\n<p>④ 指挥与作战手段<strong>高度智能化</strong>，内部比例科学化</p>\n<p>⑤ <strong>部队编组小型化、一体化、多能化、模块化</strong></p>\n<h5>3. 六种基本作战样式 ★★★</h5>\n<p><strong>电子战 · 空间战 · 情报战 · 心理战 · 网络战 · 精确战</strong></p>\n<p>⚠️ 「阵地战」不是信息化战争的基本作战样式（常见干扰项）。</p>\n<h5>4. 信息化战争与国防建设（6 条）★★</h5>\n<p>① <strong>树立信息化战争的思维</strong></p>\n<p>② <strong>创立信息化战争的作战理论</strong>（三个转变：定性 → 定性定量结合；回顾总结 → 前瞻设计；自发分散 → 主动集约）</p>\n<p>③ <strong>培养信息化战争所需人才</strong> —— 信息化战争是<strong>以人为中心、以信息与知识为主体</strong>的战争</p>\n<p>④ <strong>加强武器装备研制，加速我军信息化建设</strong></p>\n<p>⑤ <strong>努力提升我军基于信息化作战的能力</strong></p>\n<hr>"}, {"title": "附录 A · 数字速记", "html": "<table><thead><tr><th>数字</th><th>对应考点</th></tr></thead><tbody>\n<tr><td><strong>50%</strong></td><td>精确制导武器：直接命中概率 <strong>50% 以上</strong></td></tr>\n<tr><td><strong>1000 千米</strong></td><td>战略导弹射程分界（以上为战略，以下为战役战术/近程）</td></tr>\n<tr><td><strong>13 篇</strong></td><td>《孙子兵法》篇数</td></tr>\n<tr><td><strong>7 部</strong></td><td>《武经七书》</td></tr>\n<tr><td><strong>7 个</strong></td><td>人口过亿 10 国中在中国周边的数量</td></tr>\n<tr><td><strong>4 个</strong></td><td>除中国外 6 个拥核国中位于中国周边/亚太的数量</td></tr>\n<tr><td><strong>4 条</strong></td><td>五战思想之外的多数条目都是 4 条：全胜 4 内容、人民战争 4 根据、战略战术 4 条、精确制导 4 原则、周边环境 4 途径、国防历史 4 启示</td></tr>\n<tr><td><strong>5 条</strong></td><td>五战思想、精确制导武器 5 特点、信息化军队 5 变化</td></tr>\n<tr><td><strong>6 条</strong></td><td>国防类型 4 种之外的：影响世界军事形势 6 因素、中国周边 6 特点、信息化战争 6 种作战样式</td></tr>\n</tbody></table>"}, {"title": "附录 B · 最易混对比（考试陷阱）", "html": "<table><thead><tr><th>容易混</th><th>正确对应</th></tr></thead><tbody>\n<tr><td>国防的<strong>对象</strong> vs <strong>目的</strong></td><td>对象 = 防备和抵抗侵略、制止武装颠覆；目的 = 保卫主权、统一、领土完整和安全</td></tr>\n<tr><td><strong>经济发展</strong>是<strong>基础</strong> vs <strong>政治开明</strong>是<strong>根本</strong></td><td>基础—经济；根本—政治；前提—忧患意识；关键—统一团结</td></tr>\n<tr><td>「足食足兵民信」是谁说的</td><td><strong>孔子</strong>（不是孙子，不是孟子）</td></tr>\n<tr><td>「以战止战」出自哪本书</td><td><strong>《司马法》</strong>（不是《孙子兵法》）</td></tr>\n<tr><td>《武经七书》含不含《孙膑兵法》</td><td><strong>不含</strong></td></tr>\n<tr><td>中国周边最特殊的国家</td><td><strong>美国</strong>（不是俄罗斯）</td></tr>\n<tr><td>「一超多强」的「一超」</td><td><strong>美国</strong></td></tr>\n<tr><td>影响世界军事形势<strong>最重要</strong>的因素 vs <strong>最显性直接</strong>的因素</td><td>最重要 = <strong>大国军事竞争</strong>；最显性直接 = <strong>领土领海争端</strong></td></tr>\n<tr><td>精确制导武器<strong>最基本</strong>特征</td><td><strong>命中概率高</strong>（名称由来）</td></tr>\n<tr><td>导弹 vs 精确制导弹药</td><td><strong>有无动力装置</strong></td></tr>\n<tr><td>弹道导弹 vs 巡航导弹</td><td>弹道导弹 = 预先设计好飞行轨迹；巡航导弹 = 靠翼面气动力 + 制导控制系统</td></tr>\n<tr><td>战略导弹包括</td><td>中程、远程、洲际（<strong>不含</strong>近程）</td></tr>\n<tr><td>「实时」四环节谁最关键</td><td><strong>实时指挥控制</strong>是关键，<strong>实时发现</strong>是前提</td></tr>\n<tr><td>信息化战争核心目标</td><td><strong>夺取制信息权</strong></td></tr>\n<tr><td>「树」状 → 「网」状</td><td>结构特征：<strong>外形扁平、横向联通、纵横一体</strong></td></tr>\n</tbody></table>"}, {"title": "附录 C · 开卷定位索引（关键词 → 去哪一章找）", "html": "<table><thead><tr><th>题目关键词</th><th>翻到</th></tr></thead><tbody>\n<tr><td>人物 / 书名 / 名言（孙子、孔子、司马穰苴、武经七书）</td><td><strong>第一章 3、5、6 节</strong>；<strong>第二章 1 节</strong></td></tr>\n<tr><td>国防类型、主体对象目的手段、国防历史启示</td><td><strong>第一章 1、2、5 节</strong></td></tr>\n<tr><td>毛泽东、人民战争、战争观、方法论</td><td><strong>第二章 2 节</strong></td></tr>\n<tr><td>「一超多强」、周边、大国、影响军事形势因素</td><td><strong>第三章</strong></td></tr>\n<tr><td>高技术战争、透明实时精确系统、精确制导武器</td><td><strong>第四章</strong></td></tr>\n<tr><td>信息化战争、制信息权、作战样式、军队变化</td><td><strong>第五章</strong></td></tr>\n<tr><td>带「<strong>特点 / 原则 / 启示 / 途径 / 包括 / 有哪些</strong>」的题</td><td>多为<strong>多选</strong>，按条目数核对（见附录 A）</td></tr>\n</tbody></table>"}];
 const PAST = [{"title": "试卷一：2015—2016 学年 第一学期 试卷（B）", "meta": ["课程代码 5200011B　学分 1.5　课程性质：必修　**考试形式：开卷**", "专业班级：2014 级计算机、电子信息　考试日期：2015.12.27　命题教师：集体", "共 2 页 · 满分 100 分"], "parts": [{"title": "一、单项选择题（每题 1 分，共 20 分）", "kind": "obj", "items": [{"no": 1, "stem": "今后相当长的时间内世界主要军事力量对比的总体态势是（ ）。", "o": ["三环格局", "一超多强", "一国独霸", "多极格局"], "t": "single", "a": 1}, {"no": 2, "stem": "东风-21 导弹是中国 80 年代末研制成功的机动式弹道导弹，是解放军首款固体燃料式弹道导弹。从射程上看，东风-21 导弹属于（ ）。", "o": ["近程弹道导弹", "中程弹道导弹", "远程弹道导弹", "洲际弹道导弹"], "t": "single", "a": 1}, {"no": 3, "stem": "下列哪句话是毛泽东关于战争与政治的辩证关系的论述（ ）。", "o": ["政治是不流血的战争，战争是流血的政治", "私有制引起了战争，并且会永远引起战争", "战争无非是政治通过另一种手段的继续", "帝国主义是现代战争的根源"], "t": "single", "a": 0}, {"no": 4, "stem": "美军在海湾战争中所使用的「霹雳计划」的打击重心是（ ）。", "o": ["能源系统", "交通系统", "作战指挥系统", "可投入战场的军事力量"], "t": "single", "a": 2}, {"no": 5, "stem": "我国古代海防建设始于（ ）。", "o": ["秦朝", "明朝", "元朝", "清朝"], "t": "single", "a": 1}, {"no": 6, "stem": "2009 年 9 月 23 日，胡锦涛主席在联合国发表演讲，阐述了（ ）新的国家安全观。", "o": ["对外防御体制", "互重、平等、合作", "互信、互利、平等、合作", "构建和谐社会和世界"], "t": "single", "a": 2}, {"no": 7, "stem": "「实时」指的是战争中时间与速度之间的密切关系，它不包括（ ）。", "o": ["实时行动", "实时评估反馈", "实时指挥控制", "实时反应"], "t": "single", "a": 3}, {"no": 8, "stem": "国防所维护的国家利益主要是（ ）。", "o": ["政治利益", "安全利益", "外交利益", "经济利益"], "t": "single", "a": 1}, {"no": 9, "stem": "美国在（ ）中首次使用精确制导武器。", "o": ["朝鲜战争", "越南战争", "海湾战争", "科索沃战争"], "t": "single", "a": 1}, {"no": 10, "stem": "下列关于美日同盟的实质，论述正确的是（ ）。", "o": ["基于美国利益的全面合作", "基于日本利益的全面合作", "基于各自利益的相互利用与牵制", "基于共同敌人的相互合作"], "t": "single", "a": 2}, {"no": 11, "stem": "新中国成立后，中国人民解放军的「三化」建设是指（ ）。", "o": ["现代化、知识化、革命化", "现代化、正规化、年轻化", "现代化、年轻化、知识化", "革命化、现代化、正规化"], "t": "single", "a": 3}, {"no": 12, "stem": "下列（ ）不是解放战争三大战役首选东北战场的原因。", "o": ["东北地区，人民解放军在兵力对比上占有绝对优势", "首选东北战场可以粉碎国民党军战略收缩的企图", "东北解放区的面积和人口占据绝对优势", "东北主要城市设防坚固"], "t": "single", "a": 3}, {"no": 13, "stem": "人类在战争中开始使用 C4ISR 系统，标志着（ ）得以实现。", "o": ["作战力量一体化", "作战行动一体化", "作战指挥一体化", "综合保障一体化"], "t": "single", "a": 2}, {"no": 14, "stem": "红军游击战原则「十六字诀」是指（ ）。", "o": ["敌进我退，敌驻我扰，敌疲我打，敌退我追", "敌来我走，敌驻我扰，敌退我追，敌退我进", "敌进我退，敌驻我扰，敌疲我追，敌退我打", "敌进我退，敌驻我打，敌疲我扰，敌退我追"], "t": "single", "a": 0}, {"no": 15, "stem": "世界上最早提出「信息战」的是（ ）。", "o": ["阿尔文·托夫勒", "沈树章", "沈伟光", "克劳塞维茨"], "t": "single", "a": 2}, {"no": 16, "stem": "下列武器中，打击精度不能达到精确制导武器要求的是（ ）。", "o": ["红箭反坦克导弹", "德国 V-2 导弹", "美国「响尾蛇」空中近程格斗导弹", "美国「萨达姆」炮弹"], "t": "single", "a": 1}, {"no": 17, "stem": "下列关于中国古代军事思想的表述不正确的是（ ）。", "o": ["「兵者，国之大事，死生之地，存亡之道，不可不察也」这是《孙子兵法》中提出的战争观", "「以战止战」是司马穰苴对战争的看法", "在战术上，唐代军事家李靖创造了「七军六花阵」，并创造性地把「锥形之阵」用作经常战斗队形", "「足食足兵民信」出自我国古代著名的思想家、儒家学派的代表孟子"], "t": "single", "a": 3}, {"no": 18, "stem": "进行强有力的政治工作，是毛泽东人民军队建设思想的一个突出特点。和平解放北平主要体现了人民军队政治工作的（ ）原则。", "o": ["官兵一致", "军民一致", "瓦解敌军", "官民一致"], "t": "single", "a": 2}, {"no": 19, "stem": "海湾战争拉开了信息化战争的序幕，标志着信息化战争走上了独立发展的道路。不属于信息化战争经历的发展阶段是（ ）。", "o": ["数字化", "网络化", "电子化", "智能化"], "t": "single", "a": 3}, {"no": 20, "stem": "下列兵法著作中不属于「武经七书」的是（ ）。", "o": ["《尉缭子》", "《三略》", "《六韬》", "《孙膑兵法》"], "t": "single", "a": 3}]}, {"title": "二、多项选择题（每题 2 分，共 20 分，多选、错选、少选均不得分）", "kind": "obj", "items": [{"no": 1, "stem": "为了加强和完善国家对国防活动的管理，我国加强了国防法制建设，以下对全国有普遍性指导意义的主要法律有（ ）。", "o": ["《中华人民共和国国防法》", "《中华人民共和国义务教育法》", "《中华人民共和国兵役法》", "《中华人民共和国国防教育法》"], "t": "multi", "a": [0, 2, 3]}, {"no": 2, "stem": "随着高技术水平的不断提高，战争中精确的内涵正在由精确打击扩展为在整个战场空间的精确作战，它不仅包括精确打击，还涵盖了（ ）。", "o": ["精确指挥", "精确机动", "精确防护", "精确后勤"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 3, "stem": "下列各项属于国家战争潜力的是（ ）。", "o": ["国家政策", "人口数量", "社会制度", "地理环境"], "t": "multi", "a": [1, 3]}, {"no": 4, "stem": "（ ）是构成国防力量的基本要素。", "o": ["志愿军", "常备军", "后备力量", "解放军"], "t": "multi", "a": [1, 2]}, {"no": 5, "stem": "中国周边安全环境发展趋势的特点是（ ）。", "o": ["中美关系将始终是影响中国周边安全的重要因素", "海洋领土、权益争端仍将是威胁中国周边安全的热点问题", "中亚地区将成为中国周边安全中的一个亮点", "非传统安全因素的重要性将日益凸现"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 6, "stem": "世界军事形势具有（ ）的基本特性。", "o": ["复杂性", "阶段性", "多样性", "变化性"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 7, "stem": "关于毛泽东军事思想的历史地位表述正确的有（ ）。", "o": ["把中国军事思想发展到一个全新的阶段", "在世界上影响和传播广泛，尤其在第三世界国家中", "是中国革命战争胜利和国防现代化建设的理论指南", "在新的历史条件下很难再坚持和继续发展"], "t": "multi", "a": [0, 1, 2]}, {"no": 8, "stem": "电子干扰根据它对敌方电子设备或系统的作用性质的不同，可分为（ ）。", "o": ["有源干扰", "无源干扰", "欺骗性干扰", "压制性干扰"], "t": "multi", "a": [2, 3]}, {"no": 9, "stem": "下列著作中毛泽东写于土地革命战争时期的是（ ）。", "o": ["《中国革命战争的战略问题》", "《采取轮番作战的方针》", "《中国的红色政权为什么能够存在》", "《关于纠正党内的错误思想》"], "t": "multi", "a": [0, 2, 3]}, {"no": 10, "stem": "胡锦涛关于国防和军队建设重要论述的主要内容有（ ）。", "o": ["坚持把科学发展观作为加强国防和军队建设的重要指导方针", "解决好「打得赢」「不变质」两个历史性课题", "新世纪阶段军队应担负新的历史使命，即「三个提供、一个发挥」", "坚持「五个统筹」，实现国防和军队建设可持续发展"], "t": "multi", "a": [0, 1, 2, 3]}]}, {"title": "三、简答题（每题 8 分，共 40 分）", "kind": "text", "items": [], "text": ["影响当今世界军事形势的主要因素有哪些？", "如何理解毛泽东军事思想的科学含义及本质特征？", "世界各国的国防类型主要有哪几种？试举例说明。", "结合所学知识，谈谈你所了解的精确制导技术。", "信息化战争的基本作战样式有哪些？试举例说明。"]}, {"title": "四、论述题（20 分）", "kind": "text", "items": [], "text": ["结合中国国防历史以及中国周边安全环境，谈谈大学生树立国防意识的重要意义。"]}], "notes": ["几条易错的：第 5 题是「海防建设始于明朝」；第 15 题「最早提出信息战」选 **沈伟光**（中国学者，1987 年提出）；第 16 题 V-2 是弹道导弹，精度远达不到精确制导武器要求；第 17 题 D 错在「孟子」——「足食足兵民信」出自孔子；第 18 题和平解放北平对应「瓦解敌军」；第 19 题信息化战争的三个阶段是数字化、网络化、智能化，不含「电子化」。", "多选第 10 题（胡锦涛论述）四个选项教材均列为内容，答案按 ABCD 给；若张老师课上另有取舍，可按课上口径。"], "tab": "2015-16 B 卷", "notesHtml": "几条易错的：第 5 题是「海防建设始于明朝」；第 15 题「最早提出信息战」选 <strong>沈伟光</strong>（中国学者，1987 年提出）；第 16 题 V-2 是弹道导弹，精度远达不到精确制导武器要求；第 17 题 D 错在「孟子」——「足食足兵民信」出自孔子；第 18 题和平解放北平对应「瓦解敌军」；第 19 题信息化战争的三个阶段是数字化、网络化、智能化，不含「电子化」。<br>多选第 10 题（胡锦涛论述）四个选项教材均列为内容，答案按 ABCD 给；若张老师课上另有取舍，可按课上口径。"}, {"title": "试卷二：2010—2011 学年 第二学期 试卷（A）", "meta": ["课程代码 52001188　学分 1　**考试形式：开卷**　考试日期 2011.5.29　共 4 页", "满分：单选 40×1.5 = 60 分；不定项 20×2 = 40 分"], "parts": [{"title": "一、单项选择题（40 题，每题 1.5 分）", "kind": "obj", "items": [{"no": 1, "stem": "日本斥资 100 亿美元加固距本土 2000 公里的太平洋深处十几平方公里的冲之鸟岛，让它不被海水淹没，其用意何在？（ ）", "o": ["把它建为海军基地", "开发本地的旅游资源", "获得该岛周围 200 海里专属经济区权益", "显示日本很富有"], "t": "single", "a": 2}, {"no": 2, "stem": "SR-71 隐身侦察机是哪个国家研制生产？（ ）", "o": ["俄罗斯", "美国", "法国", "中国"], "t": "single", "a": 1}, {"no": 3, "stem": "历史上曾经割占中国 150 万平方公里土地的列强是哪个国家？（ ）", "o": ["英国", "沙俄", "印度", "德国"], "t": "single", "a": 1}, {"no": 4, "stem": "《联合国海洋法公约》规定，专属经济区宽度是从领海基线量起不超过（ ）。", "o": ["24 海里", "200 公里", "12 海里", "200 海里"], "t": "single", "a": 3}, {"no": 5, "stem": "1982 年英阿马岛之战中，一枚价值 20 万美元的「飞鱼」反舰导弹，击沉了一艘价值 2 亿美元的「谢菲尔德」号驱逐舰，体现出精确制导武器的什么特点？（ ）", "o": ["命中精度高", "作战效费比高", "抗干扰能力强", "改变军事力量对比的杠杆"], "t": "single", "a": 1}, {"no": 6, "stem": "对当今世界安全形势错误的看法是（ ）。", "o": ["总体和平，局部战乱", "总体缓和，局部紧张", "总体稳定，局部动荡", "总体动荡，局部缓和"], "t": "single", "a": 3}, {"no": 7, "stem": "C4ISR 系统是指挥自动化系统的简称，其中的 S 指的是什么？（ ）", "o": ["通信系统", "情报系统", "侦察系统", "监视系统"], "t": "single", "a": 3}, {"no": 8, "stem": "中国现存最早的兵书是什么？（ ）", "o": ["《尚书》", "《军志》", "《孙子兵法》", "《军政》"], "t": "single", "a": 2}, {"no": 9, "stem": "解放战争时期，华东野战军在孟良崮战役中全歼了国民党的「五大王牌」之首，它是（ ）。", "o": ["第 71 师", "第 72 师", "第 73 师", "第 74 师"], "t": "single", "a": 3}, {"no": 10, "stem": "中国正在建设的卫星导航系统名称是什么？（ ）", "o": ["指南针", "CHINA-GPS", "北斗", "北极星"], "t": "single", "a": 2}, {"no": 11, "stem": "精确制导武器是指，采用精确制导技术直接命中概率在（ ）以上的武器。", "o": ["10%", "20%", "30%", "50%"], "t": "single", "a": 3}, {"no": 12, "stem": "精确制导武器包括（ ）两大类。", "o": ["导弹和精确制导弹药", "末制导弹药和末敏弹药", "制导炸药和制导炮弹", "拦截导弹和格斗导弹"], "t": "single", "a": 0}, {"no": 13, "stem": "导弹按照弹道特性可以分为（ ）。", "o": ["空地导弹和地空导弹", "反舰导弹和反坦克导弹", "弹道式导弹和飞航式导弹", "拦截导弹和格斗导弹"], "t": "single", "a": 2}, {"no": 14, "stem": "日本国防的类型属于（ ）。", "o": ["中立型", "扩张型", "联盟型", "自卫型"], "t": "single", "a": 2}, {"no": 15, "stem": "20 世纪 60 年代，在周恩来总理的关怀下，中国人民解放军战略导弹部队领导机关在北京宣告成立，从此，人民解放军的军种由陆、海、空三大军种变为（ ）。", "o": ["陆、海、空、二炮", "陆、海、空、铁道兵", "陆、海、空、防空军", "陆、海、空、公安军"], "t": "single", "a": 0}, {"no": 16, "stem": "「飞鱼式」反舰导弹的研制国是（ ）。", "o": ["美国", "英国", "法国", "俄罗斯"], "t": "single", "a": 2}, {"no": 17, "stem": "国防涉及国家的安危，是国家的大事。中国是社会主义国家，其国防的性质集中体现为「三性」，下列叙述不正确的是（ ）。", "o": ["自主性", "防御性", "人民性", "中立性"], "t": "single", "a": 3}, {"no": 18, "stem": "我国第一颗人造地球卫星送上天的时间是（ ）。", "o": ["1984 年 10 月 14 日", "1967 年 6 月 17 日", "1970 年 4 月 24 日", "1966 年 10 月 27 日"], "t": "single", "a": 2}, {"no": 19, "stem": "中国革命战争的三种基本作战形式或战法是（ ）。", "o": ["运动战、阵地战、持久战", "阵地战、持久战、歼灭战", "运动战、阵地战、游击战", "游击战、麻雀战、地雷战"], "t": "single", "a": 2}, {"no": 20, "stem": "我军政治工作的三大原则是官兵一致、军民一致、（ ）。", "o": ["政我一致", "消灭敌人", "国共一致", "瓦解敌军"], "t": "single", "a": 3}, {"no": 21, "stem": "在高技术战争中，武器是战争胜负的（ ）。", "o": ["重要因素", "直接因素", "间接因素", "决定因素"], "t": "single", "a": 0}, {"no": 22, "stem": "实行人民战争的政治基础是（ ）。", "o": ["人民群众", "正确的战略战术", "战争的正义性", "先进的政党领导"], "t": "single", "a": 2}, {"no": 23, "stem": "下列关于毛泽东军事思想表述不正确的一项是（ ）。", "o": ["是以毛泽东为代表的中国共产党人集体智慧的结晶", "是中国革命战争和军队建设实践经验的总结", "是毛泽东思想的重要组成部分", "是毛泽东同志个人聪明才智的结晶"], "t": "single", "a": 3}, {"no": 24, "stem": "「主席的著作推动了一个民族，改变了整个世界。」这句话是哪位美国人对毛泽东说的？（ ）", "o": ["基辛格", "尼克松", "肯尼迪", "罗斯福"], "t": "single", "a": 1}, {"no": 25, "stem": "繁体字「国」是由口、口、一、戈四个部分构成，其中「戈」象征（ ）。", "o": ["刀币", "兵器", "国家", "虎符"], "t": "single", "a": 1}, {"no": 26, "stem": "2001 年 4 月九届全国人大常委会第 21 次会议通过（ ）。", "o": ["《中华人民共和国兵役法》", "《中华人民共和国国防法》", "《中华人民共和国国防教育法》", "《中华人民共和国反分裂国家法》"], "t": "single", "a": 2}, {"no": 27, "stem": "1998 年春天，江泽民主席亲自决策，组建中国人民解放军（ ）。", "o": ["总参谋部", "总政治部", "总装备部", "总后勤部"], "t": "single", "a": 2}, {"no": 28, "stem": "社会形态是母体，战争形态是产儿，一定的社会形态是与一定的战争形态相对应的。与信息社会形态相对应的战争形态是（ ）。", "o": ["冷兵器战争", "热兵器战争", "机械化战争", "信息化战争"], "t": "single", "a": 3}, {"no": 29, "stem": "伊拉克战争中，美军一架 A-6 攻击机发射 2 枚「斯拉姆」导弹，飞向伊拉克的一座发电站，第一枚命中发电站正面护墙，炸开一个大洞，接着第二枚导弹接踵而至，非常精确地洞洞而入，在发电站内部爆炸，彻底摧毁了这座发电站。这段材料表明信息战哪种基本作战式？（ ）", "o": ["网络战", "情报战", "精确战", "电子战"], "t": "single", "a": 2}, {"no": 30, "stem": "陆地边界方面，中国还没有与之划定的国家是（ ）。", "o": ["哈萨克", "越南", "印度", "俄罗斯"], "t": "single", "a": 2}, {"no": 31, "stem": "钓鱼群岛自古以来就是中国固有领土，但是，1972 年以来日本实际控制该岛。日本称该岛为（ ）。", "o": ["国后岛", "尖阁群岛", "马绍尔群岛", "独岛"], "t": "single", "a": 1}, {"no": 32, "stem": "据史料记载：1372 年明朝册封使杨载，奉命运使出使琉球，其船只停靠钓鱼岛，并且第一个登临该岛；明朝永乐年间出版的《顺风相送》记载有「钓鱼屿、赤尾屿」等名称；1556 年明朝浙江提督胡宗宪，受命讨伐倭寇，其防守海域包括钓鱼群岛；1884 年一个从事海产品贸易的日本商人古贺辰四郎，第一次登上钓鱼岛。下列有关钓鱼岛的说法不正确的是（ ）。", "o": ["明朝时中国就发现钓鱼群岛", "明朝时中国就命名的钓鱼群岛", "明朝时中国就对钓鱼岛行使管辖权", "1884 年日本军事占领钓鱼岛"], "t": "single", "a": 3}, {"no": 33, "stem": "南沙群岛由 230 多个岛礁构成，其中约 20 个岛礁能维持人类生活，其余太小或者未露出水面。其最大主岛为（ ）。", "o": ["弹丸礁", "南威岛", "太平岛", "曾母暗沙"], "t": "single", "a": 2}, {"no": 34, "stem": "南沙问题是指，在南沙群岛归属和海域划分上，中国（包括台湾）与越南、菲律宾、印尼、马来西亚、文莱存在的分歧与争端。下列关于南沙群岛及其海域的说法不正确的是（ ）。", "o": ["南沙群岛及其海域扼守国际航运通道", "南沙群岛自古以来就是中国固有领土", "中国与南沙周边国家平分主权", "南沙群岛及其海域资源丰富"], "t": "single", "a": 2}, {"no": 35, "stem": "领土是指隶属于国家主权之下的地球特定部分，包括陆地、水域以及陆地和水域的底土和部分空间。下列不属于一国领土范畴的是（ ）。", "o": ["深度 100 米地下矿藏", "宽度 12 海里的海域", "高度 50 公里空间", "高度 300 公里空间"], "t": "single", "a": 3}, {"no": 36, "stem": "朝鲜战争结束后，美韩两国政府于 1953 年签署《美韩共同防御条约》。根据条约，美国为韩国提供军事援助，而韩国的战时作战指挥权则由驻韩美军司令掌握。近年来，随着朝鲜半岛局势紧张，美国多次声称要协防韩国。从国防类型角度上看，韩国奉行（ ）。", "o": ["中立型国防", "扩张型国防", "自卫型国防", "联盟型国防"], "t": "single", "a": 3}, {"no": 37, "stem": "在中国革命道路探索方面，毛泽东一方面坚持马克思主义基本原理，另一方面结合中国具体国情。毛泽东为代表的中国共产党人最终找到正确的中国革命道路是（ ）。", "o": ["和平过渡路线", "国共合作", "城市工人暴动", "工农武装割据，农村包围城市"], "t": "single", "a": 3}, {"no": 38, "stem": "毛泽东在党和军队中领导地位确立是经历了一个过程的，下列哪次党的会议确立了毛泽东在党和军队中核心领导地位（ ）。", "o": ["中共二大", "八七会议", "遵义会议", "古田会议"], "t": "single", "a": 2}, {"no": 39, "stem": "1944 年 9 月 8 日傍晚 6 时，希特勒下令用 V-2 导弹，袭击英国首都伦敦，这是人类历史上第一次将弹道导弹用于实战。由此可见，精确制导武器最早诞生于近代世界哪个国家？（ ）", "o": ["英国", "德国", "美国", "苏联"], "t": "single", "a": 1}, {"no": 40, "stem": "越南战争期间，美军曾出动 600 多架次飞机，投下 2000 多吨炸弹，损失战机 18 架，却没有摧毁越南清化大桥。1968 年美军使用一种新的武器，一次出动 12 架飞机，无任何损失，就一举摧毁了清化大桥。请问美军使用的是一种什么新式武器？（ ）", "o": ["「铜斑蛇」激光制导炮弹", "「宝石路」激光制导炸弹", "「黄蜂」智能空地导弹", "「战斧」空地巡航导弹"], "t": "single", "a": 1}]}, {"title": "二、不定项选择题（20 题，每题 2 分）", "kind": "obj", "items": [{"no": 41, "stem": "从 1840 年鸦片战争到 1901 年辛丑条约签订，在西方列强入侵过程中，清政府被迫割地赔款求和。近代中国国防现实表明（ ）。", "o": ["近代中国国防是一部屈辱史", "国防落后就要挨打", "近代中国国防衰弱", "国不可一日无防"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 42, "stem": "高技术是指处于当代科学技术前沿，对提高生产力、促进社会文明、增强国防实力起先导作用的技术群。其特点有（ ）。", "o": ["高智力", "高投资", "高竞争", "高效益"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 43, "stem": "高技术飞速发展并在军事领域广泛应用，已经对现代战争产生巨大影响，能够实现侦察立体化。请问侦察立体化具体体现为（ ）。", "o": ["全方位侦察", "全频谱侦察", "全天候侦察", "全天时侦察"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 44, "stem": "自导的制导技术是指导弹具有自动寻找目标和瞄准目标能力，如毫米波、激光、红外成像和可见光等制导。根据工作方式不同，自导的制导可分为（ ）。", "o": ["主动寻的制导", "半被动的制导", "半主动寻的制导", "被动寻的制导"], "t": "multi", "a": [0, 2, 3]}, {"no": 45, "stem": "C4ISR 系统是信息化战争中军队的「神经和大脑」，是战场指挥、控制、通信、计算机、杀伤、情报、监视和侦察系统的简称。其中 C4 是哪些分系统的名称缩写？（ ）", "o": ["指挥系统", "通信系统", "控制系统", "信息处理系统"], "t": "multi", "a": [0, 1, 2]}, {"no": 46, "stem": "当前军事领域，雷达是最重要的侦察探测装置，使用最为广泛。因此，针对敌方雷达的隐身技术，也是最为关键的隐身技术。那么，实现雷达隐身的技术措施有（ ）。", "o": ["结构隐身", "材料隐身", "等离子体隐身", "信号对消隐身"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 47, "stem": "海洋是资源的宝库，是中国未来经济发展的希望。我们作为当代大学生，一定要树立海洋意识。通过本课程的学习，我们必须认识到以下几点（ ）。", "o": ["中国有海洋领土面积 300 万平方公里", "围绕中国海洋领土，与周边国家有很多矛盾尚未解决", "必须不断增强中国综合国力，为解决海洋领土争端增加筹码", "中国海洋领土问题，有大国插手的背景，并不容易解决"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 48, "stem": "今年，北非利比亚内战遭到了北约的干涉，法、英、美等国联合对利比亚进行了军事打击，国际油价随着中东局势的恶化而飙升。北约中的法国曾经和利比亚关系非常密切。从上述材料中，我们可以得出以下什么结论？（ ）", "o": ["国家政治、军事、经济之间关系密不可分", "贫穷落后就要挨打", "没有永远的朋友，也没有永远的敌人，只有永恒的利益", "北约是为了利比亚的石油资源而干涉利比亚内政的"], "t": "multi", "a": [0, 2, 3]}, {"no": 49, "stem": "我国周边安全环境的复杂性表现为（ ）。", "o": ["邻国多", "强国多", "海洋国土争端", "陆疆边境线长"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 50, "stem": "法国军方 4 月 28 日说：法军本周开始使用水泥弹对利比亚方地面目标实施打击。从这个案例，我们可以得出什么结论？（ ）", "o": ["水泥炸弹命中精度很高", "降低武器附带毁伤已经是当今世界军事发展的一个趋势", "法国军方缺钱购买有炸药的炸弹", "法国后备弹药不足，所以使用水泥炸弹"], "t": "multi", "a": [0, 1]}, {"no": 51, "stem": "信息战争将以有形（暴力）和无形（非暴力）两种方式，在哪些主要战线上进行？（ ）", "o": ["军事战线", "政治战线", "经济战线", "文化战线"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 52, "stem": "5 月 5 日，美国空军宣布，F-22 战机无限期停飞，以便调查供氧系统的问题。从上述报道，我们可以看出什么？（ ）", "o": ["F-22 并不是完美无缺，它也有很多弱点", "越是高端的武器，越容易出故障", "用辩证的观点去看待先进武器", "F-22 是一种非常先进隐身飞机"], "t": "multi", "a": [0, 2, 3]}, {"no": 53, "stem": "激光制导精度很高，但其实局限性很大，因为激光束容易受到什么影响？（ ）", "o": ["灰尘", "烟雾", "雷雨", "经纬度"], "t": "multi", "a": [0, 1, 2]}, {"no": 54, "stem": "下列系列导弹属于防空导弹的是哪些？（ ）", "o": ["「红旗」系列", "「东风」系列", "「爱国者」系列", "「萨姆」系列"], "t": "multi", "a": [0, 2, 3]}, {"no": 55, "stem": "毛泽东人民战争思想的理论基础是（ ）。", "o": ["人民群众是战争胜负的决定力量", "战争的正义性是实行人民战争的政治基础", "人是战争胜负的决定力量", "马克思主义政党的正确领导是实行人民战争的必然条件"], "t": "multi", "a": [0, 1, 3]}, {"no": 56, "stem": "毛泽东军事思想的主要内容有（ ）。", "o": ["无产阶级的战争观和方法论", "人民军队建设理论", "人民战争思想", "人民战争的战略战术和国防现代化建设理论"], "t": "multi", "a": [0, 1, 2, 3]}, {"no": 57, "stem": "匹配制导技术，是通过模仿人观察地标的方式，来确定自己位置并走向目的地的一种制导技术。它分为哪几种？（ ）", "o": ["地形匹配制导", "地图（图象）匹配制导", "磁场等高线匹配制导", "全球定位系统（GPS）制导技术"], "t": "multi", "a": [0, 1]}, {"no": 58, "stem": "我国春秋战国时期古代军事思想已经成熟，其代表作品有（ ）。", "o": ["《管子》", "《孙子》", "《吴子》", "《李卫公问对》"], "t": "multi", "a": [0, 1, 2]}, {"no": 59, "stem": "1961 年 3 月 23 日，苏联为航天事业献身的第一人是（ ）。", "o": ["多勃罗沃利斯基", "邦达连科", "马卡连柯", "格列奇科"], "t": "multi", "a": [1]}, {"no": 60, "stem": "核武器的杀伤破坏因素有哪些？（ ）", "o": ["光辐射和冲击波", "早期核辐射", "核电磁脉冲", "放射性沾染"], "t": "multi", "a": [0, 1, 2, 3]}]}], "notes": ["易错点：", "- 第 5 题「20 万美元的导弹击沉 2 亿美元的驱逐舰」考的是**作战效费比高**，不是命中精度。", "- 第 7 题 C4ISR 的 S = Surveillance（监视）。", "- 第 14 题日本防务属**联盟型**（一元体联盟，以美国为盟主）。", "- 第 44 题「寻的制导」按工作方式只有主动、半主动、被动三种，选项里的 B「半被动的制导」是干扰项。", "- 第 45 题 C4 = 指挥、控制、通信、计算机，选项里 D「信息处理系统」不对应，选 ABC。", "- 第 58 题《李卫公问对》是唐代的，不入选项，春秋战国的是《管子》《孙子》《吴子》。", "- 第 32 题 1884 年只是日本商人登岛，不是「军事占领」。"], "tab": "2010-11 A 卷", "notesHtml": "易错点：<br>• 第 5 题「20 万美元的导弹击沉 2 亿美元的驱逐舰」考的是<strong>作战效费比高</strong>，不是命中精度。<br>• 第 7 题 C4ISR 的 S = Surveillance（监视）。<br>• 第 14 题日本防务属<strong>联盟型</strong>（一元体联盟，以美国为盟主）。<br>• 第 44 题「寻的制导」按工作方式只有主动、半主动、被动三种，选项里的 B「半被动的制导」是干扰项。<br>• 第 45 题 C4 = 指挥、控制、通信、计算机，选项里 D「信息处理系统」不对应，选 ABC。<br>• 第 58 题《李卫公问对》是唐代的，不入选项，春秋战国的是《管子》《孙子》《吴子》。<br>• 第 32 题 1884 年只是日本商人登岛，不是「军事占领」。"}];
-/* 真题客观题平铺成统一题目对象（id 形如 p1-1-3 = 卷1-部分1-第3题） */
+const TYPE={judge:"判断题",single:"单选题",multi:"多选题"};
+const CHTAG={1:"第一章 国防概述",2:"第二章 军事思想",3:"第三章 国际战略环境",4:"第四章 军事高技术",5:"第五章 信息化战争"};
+const OPT="ABCDEF";
+const KEY="hfut-military-v3", OLD_KEY="hfut-military-v2";
+let store={s:{},wrong:[],exam:null};
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){ store=Object.assign(store,JSON.parse(raw)); }
+  else { const old=localStorage.getItem(OLD_KEY); if(old){ const o=JSON.parse(old); store.wrong=(o.wrong||[]).slice(); } }
+}catch(e){}
+if(!store.wrong) store.wrong=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+function fmtPts(x){ return (Math.round(x*10)/10).toString(); }
+function fmtTime(sec){ sec=Math.max(0,Math.round(sec)); const m=Math.floor(sec/60), s=sec%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+function shuffle(a){ const r=a.slice(); for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]];} return r; }
+
+/* 真题客观题平铺（id 形如 p1-1-3 = 卷1-部分1-第3题） */
+function partPts(title){ const m=/每题\s*([0-9.]+)\s*分/.exec(title||""); return m?parseFloat(m[1]):1; }
 const EXAMQ=[];
 PAST.forEach((p,pi)=>p.parts.forEach((part,pt)=>{
-  if(part.kind==="obj") (part.items||[]).forEach(it=>{
-    EXAMQ.push({id:"p"+(pi+1)+"-"+(pt+1)+"-"+it.no, t:it.t, q:it.stem, o:it.o, a:it.a, e:"",
-                paper:pi, pid:pt, no:it.no,
-                tag:p.tab+" · "+(it.t==="multi"?"多选":"单选")+" 第"+it.no+"题"});
-  });
+  if(part.kind==="obj"){
+    const pts=partPts(part.title);
+    (part.items||[]).forEach(it=>EXAMQ.push({id:"p"+(pi+1)+"-"+(pt+1)+"-"+it.no, t:it.t, q:it.stem, o:it.o, a:it.a, e:"",
+      paper:pi, pid:pt, no:it.no, pts:pts,
+      tag:p.tab+" · "+(it.t==="multi"?"多选":"单选")+" 第"+it.no+"题"}));
+  }
 }));
 const ALL={};
 DATA.forEach(q=>ALL[q.id]=q);
 EXAMQ.forEach(q=>ALL[q.id]=q);
-const TYPE={judge:"判断题",single:"单选题",multi:"多选题"};
-const CHTAG={1:"国防",2:"军事思想",3:"国际战略环境",4:"军事高技术",5:"信息化战争"};
-const OPT="ABCDEF";
-const KEY="hfut-military-v2";
-let store={s:{},wrong:[]};
-try{const raw=localStorage.getItem(KEY); if(raw) store=Object.assign(store,JSON.parse(raw));}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
-/* 老记录迁移：已答错但未入错题本的进错题本 */
-Object.keys(store.s||{}).forEach(id=>{const s=store.s[id]; if(s && s.ok===false && !store.wrong.includes(id)) store.wrong.push(id);});
 function wrongIds(){return (store.wrong||[]).filter(id=>ALL[id]);}
-function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+/* ---------- 通用判分 ---------- */
+function ansText(q){return q.t==="judge"?(q.a?"正确":"错误"):q.t==="single"?OPT[q.a]:q.a.map(i=>OPT[i]).join("");}
+function correctIdx(q){ if(q.t==="judge") return [q.a?0:1]; if(q.t==="single") return [q.a]; return q.a; }
+function isRight(q,p){
+  if(q.t==="judge") return p[0]===0 ? q.a===true : q.a===false;
+  if(q.t==="single") return p[0]===q.a;
+  return [...p].sort().join()=== [...q.a].sort().join();
+}
+function expHtml(q, picked){
+  let eh="";
+  if(q.e){ const parts=String(q.e).split("|"); eh=" · "+esc(parts[0])+(parts[1]?' <span class="src">｜ '+esc(parts[1])+'</span>':""); }
+  let yours="";
+  if(picked===null){ yours=' <span class="src">（未作答）</span>'; }
+  else if(picked && picked.length && !isRight(q,picked)){
+    const y = q.t==="judge" ? (picked[0]===0?"正确":"错误") : picked.slice().sort().map(i=>OPT[i]).join("");
+    yours=' <span class="src">（你选了 '+y+'）</span>';
+  }
+  return '<span class="a">答案：'+ansText(q)+'</span>'+yours+eh;
+}
 
 /* ---------- tabs ---------- */
-const views={kp:"v-kp",quiz:"v-quiz",exam:"v-exam",wrong:"v-wrong"};
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on");
-  for(const k in views) document.getElementById(views[k]).classList.toggle("hide",k!==b.dataset.v);
-  if(b.dataset.v==="wrong") renderWrong();
-}));
+const views={kp:"v-kp",exam:"v-exam",past:"v-past",wrong:"v-wrong"};
+function switchTab(v){
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on", x.dataset.v===v));
+  for(const k in views) document.getElementById(views[k]).classList.toggle("hide",k!==v);
+  if(v==="wrong") renderWrong();
+  if(v==="exam") renderSetup();
+  if(v==="past") renderPastTab();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.v)));
 
 /* ---------- 知识点 ---------- */
 const kpList=document.getElementById("kplist");
@@ -231,17 +290,237 @@ document.getElementById("kpal").addEventListener("click",()=>{
 });
 renderKP("");
 
-/* ---------- 通用判分 ---------- */
-function ansText(q){return q.t==="judge"?(q.a?"正确":"错误"):q.t==="single"?OPT[q.a]:q.a.map(i=>OPT[i]).join("");}
-function correctIdx(q){ if(q.t==="judge") return [q.a?0:1]; if(q.t==="single") return [q.a]; return q.a; }
-function isRight(q,p){
-  if(q.t==="judge") return p[0]===0 ? q.a===true : q.a===false;
-  if(q.t==="single") return p[0]===q.a;
-  return [...p].sort().join()=== [...q.a].sort().join();
+/* ---------- 考试流程（全屏层） ---------- */
+const overlay=document.getElementById("overlay"), ovTitle=document.getElementById("ovTitle"),
+      ovTime=document.getElementById("ovTime"), ovBody=document.getElementById("ovBody"),
+      ovBar=document.getElementById("ovBar"), ovSubmit=document.getElementById("ovSubmit"),
+      ovJump=document.getElementById("ovJump");
+let timerId=null;
+
+function answeredCount(s){ return s.items.filter(it=>s.ans[it.id] && s.ans[it.id].length).length; }
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function tickTimer(){ const s=store.exam; if(!s || s.submitted){ stopTimer(); return; } ovTime.textContent="已用时 "+fmtTime((Date.now()-s.start)/1000); }
+function startTimer(){ stopTimer(); tickTimer(); timerId=setInterval(tickTimer,1000); }
+
+function openSession(s){ store.exam=s; save(); overlay.classList.remove("hide"); renderOverlay(); }
+
+function startMock(scope, kind){
+  const pool=DATA.filter(q=>scope===0||q.ch===scope);
+  let picked;
+  if(kind==="mock"){
+    const take=(t,n)=>shuffle(pool.filter(q=>q.t===t)).slice(0,n);
+    picked=[].concat(take("judge",20), take("single",50), take("multi",15));
+  } else if(kind==="quick"){ picked=shuffle(pool).slice(0,30); }
+  else { picked=shuffle(pool); }
+  if(!picked.length) return;
+  const ord={judge:0,single:1,multi:2};
+  const items=picked.map(q=>({id:q.id,t:q.t,q:q.q,o:q.o,a:q.a,e:q.e||"",pts:q.t==="multi"?2:1}));
+  if(kind==="mock") items.sort((a,b)=>ord[a.t]-ord[b.t]);
+  const base=(kind==="mock"?"期末模拟卷":kind==="quick"?"快速小测（30题）":"范围练习");
+  openSession({key:"mock", title:base+(scope?" · "+CHTAG[scope]:" · 全部章节"), src:{kind:"mock",scope:scope,type:kind},
+               items:items, ans:{}, start:Date.now(), submitted:false, total:items.reduce((s,x)=>s+x.pts,0)});
 }
-function record(q, picked){
+function startPast(pi){
+  const items=EXAMQ.filter(x=>x.paper===pi).map(x=>({id:x.id,t:x.t,q:x.q,o:x.o,a:x.a,e:"",pts:x.pts}));
+  openSession({key:"past"+pi, title:PAST[pi].tab, src:{kind:"past",paper:pi},
+               items:items, ans:{}, start:Date.now(), submitted:false, total:items.reduce((s,x)=>s+x.pts,0)});
+}
+function again(){
+  const s=store.exam; if(!s) return;
+  if(s.src.kind==="past") startPast(s.src.paper);
+  else startMock(s.src.scope, s.src.type);
+}
+
+function examCard(it, idx){
+  const s=store.exam;
+  const selected=s.ans[it.id]||[];
+  const card=document.createElement("div"); card.className="q"; card.id="qc"+idx;
+  const head=document.createElement("div"); head.className="qt";
+  head.innerHTML='<span class="tag">'+(idx+1)+' · '+TYPE[it.t]+' · '+fmtPts(it.pts)+'分</span>'+esc(it.q);
+  card.appendChild(head);
+  const opts = it.t==="judge" ? [["","正确"],["","错误"]] : it.o.map((o,i)=>[OPT[i],o]);
+  opts.forEach(([k,label],i)=>{
+    const div=document.createElement("div"); div.className="opt"+(selected.includes(i)?" sel":""); div.dataset.i=i;
+    div.innerHTML='<span class="k">'+k+'</span><span>'+esc(label)+'</span>';
+    div.addEventListener("click",()=>choose(it,idx,i,card));
+    card.appendChild(div);
+  });
+  return card;
+}
+function choose(it, idx, i, card){
+  const s=store.exam; if(!s || s.submitted) return;
+  let sel=(s.ans[it.id]||[]).slice();
+  if(it.t==="multi"){
+    if(sel.includes(i)) sel=sel.filter(x=>x!==i); else sel.push(i);
+  } else { sel=[i]; }
+  if(sel.length) s.ans[it.id]=sel; else delete s.ans[it.id];
+  card.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel", sel.includes(+o.dataset.i)));
+  save(); updateRunBar();
+}
+function updateRunBar(){
+  const s=store.exam; if(!s) return;
+  const n=answeredCount(s), tot=s.items.length;
+  if(n<tot) ovJump.innerHTML='已答 <b>'+n+'</b> / '+tot+' · 点这里跳到下一道未答';
+  else ovJump.innerHTML='已答 <b>'+n+'</b> / '+tot+' · 全部答完，可以交卷';
+  ovSubmit.textContent="交卷"; ovSubmit.dataset.armed=""; ovSubmit.classList.remove("armed");
+}
+ovJump.addEventListener("click",()=>{
+  const s=store.exam; if(!s || s.submitted) return;
+  const idx=s.items.findIndex(it=>!(s.ans[it.id] && s.ans[it.id].length));
+  const el=document.getElementById("qc"+(idx<0?0:idx));
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+});
+ovSubmit.addEventListener("click",()=>{
+  const s=store.exam; if(!s || s.submitted) return;
+  const un=s.items.length-answeredCount(s);
+  if(un>0 && ovSubmit.dataset.armed!=="1"){
+    ovSubmit.dataset.armed="1"; ovSubmit.classList.add("armed");
+    ovSubmit.textContent="还有 "+un+" 题未答 · 再点一次交卷";
+    setTimeout(()=>{ const s2=store.exam; if(s2 && !s2.submitted){ ovSubmit.dataset.armed=""; ovSubmit.classList.remove("armed"); ovSubmit.textContent="交卷"; } }, 3000);
+    return;
+  }
+  finishSession();
+});
+function finishSession(){
+  const s=store.exam;
+  let score=0, okCount=0;
+  s.items.forEach(it=>{
+    const p=s.ans[it.id];
+    if(!p || !p.length) return;               // 未作答：不得分，也不进错题本
+    const ok=isRight(it,p);
+    if(ok){ score+=it.pts; okCount++; }
+    store.s[it.id]={p:p.slice(), ok:ok};
+    if(!ok){ if(!store.wrong.includes(it.id)) store.wrong.push(it.id); }
+    else { store.wrong=store.wrong.filter(x=>x!==it.id); }
+  });
+  s.submitted=true; s.score=score; s.okCount=okCount; s.dur=Math.round((Date.now()-s.start)/1000);
+  save(); renderOverlay();
+}
+function reviewBadge(it){
+  const s=store.exam, p=s.ans[it.id]||[];
+  if(!p.length) return '<span class="badge na">未答</span>';
+  return isRight(it,p) ? '<span class="badge ok">对 +'+fmtPts(it.pts)+'</span>' : '<span class="badge no">错</span>';
+}
+function reviewCard(it, idx){
+  const s=store.exam, p=s.ans[it.id]||[];
+  const card=document.createElement("div"); card.className="q";
+  const head=document.createElement("div"); head.className="qt";
+  head.innerHTML='<span class="tag">'+(idx+1)+' · '+TYPE[it.t]+'</span>'+esc(it.q)+reviewBadge(it);
+  card.appendChild(head);
+  const ci=correctIdx(it);
+  const opts = it.t==="judge" ? [["","正确"],["","错误"]] : it.o.map((o,i)=>[OPT[i],o]);
+  opts.forEach(([k,label],i)=>{
+    const div=document.createElement("div");
+    let cls="opt";
+    if(ci.includes(i)) cls+= p.includes(i)?" right":" miss";
+    else if(p.includes(i)) cls+=" wrong";
+    div.className=cls;
+    div.innerHTML='<span class="k">'+k+'</span><span>'+esc(label)+'</span>';
+    card.appendChild(div);
+  });
+  const exp=document.createElement("div"); exp.className="exp show";
+  exp.innerHTML=expHtml(it, p.length?p:null);
+  card.appendChild(exp);
+  return card;
+}
+function summaryCard(){
+  const s=store.exam;
+  const el=document.createElement("div"); el.className="summary";
+  el.innerHTML='<div class="big">'+fmtPts(s.score)+' / '+fmtPts(s.total)+' 分</div>'+
+    '<div class="sub">答对 '+s.okCount+' / '+s.items.length+' 题 · 用时 '+fmtTime(s.dur||0)+' · 答错已自动进错题本</div>';
+  const row=document.createElement("div"); row.className="row";
+  const b1=document.createElement("button"); b1.className="act"; b1.textContent="再来一套"; b1.onclick=again;
+  const b2=document.createElement("button"); b2.textContent="看错题本"; b2.onclick=()=>{ overlay.classList.add("hide"); switchTab("wrong"); };
+  const b3=document.createElement("button"); b3.textContent="关闭"; b3.onclick=()=>{ overlay.classList.add("hide"); renderSetup(); renderPastTab(); };
+  row.append(b1,b2,b3); el.appendChild(row);
+  return el;
+}
+function renderOverlay(){
+  const s=store.exam;
+  if(!s){ overlay.classList.add("hide"); return; }
+  overlay.classList.remove("hide");
+  ovBody.innerHTML="";
+  if(!s.submitted){
+    ovTitle.textContent=s.title;
+    ovBar.classList.remove("hide");
+    s.items.forEach((it,idx)=>ovBody.appendChild(examCard(it,idx)));
+    updateRunBar(); startTimer();
+  } else {
+    stopTimer();
+    ovBar.classList.add("hide");
+    ovTitle.textContent=s.title+" · 成绩";
+    ovTime.textContent="用时 "+fmtTime(s.dur||0);
+    ovBody.appendChild(summaryCard());
+    s.items.forEach((it,idx)=>ovBody.appendChild(reviewCard(it,idx)));
+    if(s.src && s.src.kind==="past"){
+      const p=PAST[s.src.paper];
+      p.parts.forEach(part=>{
+        if(part.kind==="text"){
+          const h=document.createElement("h4"); h.className="ptitle"; h.textContent=part.title; h.style.margin="18px 0 4px";
+          ovBody.appendChild(h);
+          const ol=document.createElement("ol"); ol.className="ptext"; ol.style.paddingLeft="22px";
+          (part.text||[]).forEach(t=>{ const li=document.createElement("li"); li.textContent=t; ol.appendChild(li); });
+          ovBody.appendChild(ol);
+        }
+      });
+    }
+  }
+  ovBody.scrollTop=0;
+}
+document.getElementById("ovBack").addEventListener("click",()=>{
+  overlay.classList.add("hide"); stopTimer();
+  renderSetup(); renderPastTab(); renderWrong();
+});
+
+/* ---------- 模拟考 设置页 ---------- */
+function renderSetup(){
+  const box=document.getElementById("eLast"); box.innerHTML="";
+  const s=store.exam; if(!s) return;
+  const card=document.createElement("div"); card.className="papercard";
+  if(s.submitted){
+    card.innerHTML='<h4>上次成绩 · '+esc(s.title)+'</h4><p>'+fmtPts(s.score)+' / '+fmtPts(s.total)+' 分 · 答对 '+s.okCount+'/'+s.items.length+' 题 · 用时 '+fmtTime(s.dur||0)+'</p>';
+    const b=document.createElement("button"); b.className="act"; b.textContent="查看回顾"; b.style.marginTop="8px";
+    b.onclick=()=>{ overlay.classList.remove("hide"); renderOverlay(); };
+    card.appendChild(b);
+  } else {
+    card.innerHTML='<h4>未交卷的考试</h4><p>'+esc(s.title)+' · 已答 '+answeredCount(s)+'/'+s.items.length+'</p>';
+    const b=document.createElement("button"); b.className="act"; b.textContent="继续作答"; b.style.marginTop="8px";
+    b.onclick=()=>{ overlay.classList.remove("hide"); renderOverlay(); };
+    card.appendChild(b);
+  }
+  box.appendChild(card);
+}
+document.getElementById("eStart").addEventListener("click",()=>{
+  const scope=+document.getElementById("eScope").value;
+  const type=document.getElementById("eType").value;
+  startMock(scope, type);
+});
+
+/* ---------- 真题 tab ---------- */
+function renderPastTab(){
+  const box=document.getElementById("pastBody"); box.innerHTML="";
+  PAST.forEach((p,i)=>{
+    const items=EXAMQ.filter(x=>x.paper===i);
+    const total=items.reduce((s,x)=>s+x.pts,0);
+    const card=document.createElement("div"); card.className="papercard";
+    let last="";
+    if(store.exam && store.exam.key==="past"+i && store.exam.submitted){
+      last='<p>上次成绩：'+fmtPts(store.exam.score)+' / '+fmtPts(store.exam.total)+' 分 · 用时 '+fmtTime(store.exam.dur||0)+'</p>';
+    }
+    card.innerHTML='<h4>'+esc(p.tab)+'</h4><p>'+esc(p.title)+'</p><p>客观题 '+items.length+' 道 · 满分 '+fmtPts(total)+' 分（另有简答/论述，不计分）</p>'+last;
+    const b=document.createElement("button"); b.className="act"; b.textContent="开始整卷作答"; b.style.marginTop="8px";
+    b.onclick=()=>startPast(i);
+    card.appendChild(b);
+    box.appendChild(card);
+  });
+}
+
+/* ---------- 错题本 ---------- */
+const wrongList=document.getElementById("wronglist"), wrongStat=document.getElementById("wrongstat");
+let wFilter="all";
+function recordWrong(q, picked){
   const ok=isRight(q,picked);
-  store.s[q.id]={p:picked,ok:ok};
+  store.s[q.id]={p:picked.slice(),ok:ok};
   if(!ok){ if(!store.wrong.includes(q.id)) store.wrong.push(q.id); }
   else { store.wrong=store.wrong.filter(x=>x!==q.id); }
   save();
@@ -252,65 +531,44 @@ function paint(q, card, picked){
     if(correctIdx(q).includes(k)) o.classList.add(picked.includes(k)?"right":"miss");
     else if(picked.includes(k)) o.classList.add("wrong");
   });
-  const exp=card.querySelector(".exp"); exp.innerHTML=expHtml(q,picked);
-  exp.classList.add("show");
+  const exp=card.querySelector(".exp"); exp.innerHTML=expHtml(q,picked); exp.classList.add("show");
   const b=card.querySelector(".submit"); if(b) b.style.display="none";
 }
-function expHtml(q, picked){
-  let eh="";
-  if(q.e){
-    const parts=String(q.e).split("|");
-    eh = " · "+esc(parts[0])+(parts[1]?' <span class="src">｜ '+esc(parts[1])+'</span>':"");
-  }
-  let yours="";
-  if(picked && !isRight(q,picked)){
-    const y = q.t==="judge" ? (picked[0]===0?"正确":"错误") : picked.slice().sort().map(i=>OPT[i]).join("");
-    yours = '<span class="src">（你选了 '+(y||"—")+'）</span>';
-  }
-  return '<span class="a">答案：'+ansText(q)+'</span>'+yours+eh;
-}
-function pick(q, el, i, card){
+function pickWrong(q, el, i, card){
   if(store.s[q.id]) return;
   if(q.t==="multi"){ el.classList.toggle("sel"); return; }
-  record(q,[i]);
-  paint(q, card, [i]);
-  afterAnswer(q, card);
+  recordWrong(q,[i]); paint(q, card, [i]); afterWrongAnswer(q, card);
 }
-function submitMulti(q, card){
+function submitWrongMulti(q, card){
   if(store.s[q.id]) return;
   const picked=[...card.querySelectorAll(".opt.sel")].map(e=>+e.dataset.i);
   if(!picked.length) return;
-  record(q,picked);
-  paint(q, card, picked);
-  afterAnswer(q, card);
+  recordWrong(q,picked); paint(q, card, picked); afterWrongAnswer(q, card);
 }
-/* 答完一题后：刷新统计；若在错题本里且已答对，稍后自动把卡片移除 */
-function afterAnswer(q, card){
-  refreshStats();
-  if(card.closest && card.closest("#wronglist") && isRight(q, store.s[q.id].p)){
-    setTimeout(()=>{ card.remove(); updateWrongStat(); if(!wrongList.querySelector(".q")) renderWrong(); }, 800);
+function afterWrongAnswer(q, card){
+  updateWrongStat();
+  if(card.closest("#wronglist") && isRight(q, store.s[q.id].p)){
+    setTimeout(()=>{ card.remove(); updateWrongStat(); if(!wrongList.querySelector(".q")) renderWrong(); }, 700);
   }
 }
-function buildCard(q, tagText, isExam){
+function wrongCard(q, tagText){
   const card=document.createElement("div"); card.className="q"; card.dataset.id=q.id;
-  if(isExam) card.dataset.exam="1";
   const head=document.createElement("div"); head.className="qt";
   head.innerHTML='<span class="tag">'+esc(tagText)+'</span>'+esc(q.q);
   card.appendChild(head);
-  const opts = q.t==="judge" ? [["","正确"],["","错误"]] : q.o.map((o,i)=>[OPT[i], o]);
+  const opts = q.t==="judge" ? [["","正确"],["","错误"]] : q.o.map((o,i)=>[OPT[i],o]);
   opts.forEach(([k,label],i)=>{
     const div=document.createElement("div"); div.className="opt"; div.dataset.i=i;
     div.innerHTML='<span class="k">'+k+'</span><span>'+esc(label)+'</span>';
-    div.addEventListener("click", ()=>pick(q,div,i,card));
+    div.addEventListener("click",()=>pickWrong(q,div,i,card));
     card.appendChild(div);
   });
   if(q.t==="multi"){
     const b=document.createElement("button"); b.className="act submit"; b.textContent="提交答案"; b.style.marginTop="6px";
-    b.addEventListener("click", ()=>submitMulti(q,card));
+    b.addEventListener("click",()=>submitWrongMulti(q,card));
     card.appendChild(b);
   }
-  const exp=document.createElement("div"); exp.className="exp";
-  exp.innerHTML=expHtml(q, null);
+  const exp=document.createElement("div"); exp.className="exp"; exp.innerHTML=expHtml(q,null);
   card.appendChild(exp);
   const st=store.s[q.id];
   if(st){
@@ -319,110 +577,11 @@ function buildCard(q, tagText, isExam){
       if(correctIdx(q).includes(i)) el.classList.add(st.p.includes(i)?"right":"miss");
       else if(st.p.includes(i)) el.classList.add("wrong");
     });
-    exp.innerHTML=expHtml(q, st.p);
-    exp.classList.add("show");
+    exp.innerHTML=expHtml(q, st.p); exp.classList.add("show");
     const b=card.querySelector(".submit"); if(b) b.style.display="none";
   }
   return card;
 }
-
-/* ---------- 刷题 ---------- */
-const listEl=document.getElementById("list"), statEl=document.getElementById("stat"), barEl=document.getElementById("barfill");
-let fCh=0,fType="all",fMode="all",order=null;
-function pool(){
-  let arr=DATA.filter(q=>(fCh===0||q.ch===fCh)&&(fType==="all"||q.t===fType));
-  if(fMode==="wrong") arr=arr.filter(q=>store.wrong.includes(q.id));
-  if(fMode==="todo") arr=arr.filter(q=>!store.s[q.id]);
-  if(order) arr=order.map(id=>arr.find(q=>q.id===id)).filter(Boolean).concat(arr.filter(q=>!order.includes(q.id)));
-  return arr;
-}
-function renderQuiz(){
-  const items=pool(); listEl.innerHTML="";
-  if(!items.length){listEl.innerHTML='<div class="empty">没有符合条件的题目</div>';updateQuizStat();return;}
-  items.forEach(q=>{
-    listEl.appendChild(buildCard(q, TYPE[q.t]+" · "+CHTAG[q.ch], false));
-  });
-  updateQuizStat();
-}
-function updateQuizStat(){
-  const items=pool(); let done=0,ok=0;
-  items.forEach(q=>{const s=store.s[q.id]; if(s){done++; if(s.ok) ok++;}});
-  statEl.innerHTML='已答 <b>'+done+'</b>/'+items.length+'　正确 <b>'+ok+'</b>　正确率 <b>'+(done?Math.round(ok/done*100):0)+'%</b>　错题本 <b>'+wrongIds().length+'</b>';
-  barEl.style.width=(items.length?done/items.length*100:0)+"%";
-}
-document.getElementById("fch").addEventListener("change",e=>{fCh=+e.target.value;renderQuiz();});
-document.getElementById("ftype").addEventListener("change",e=>{fType=e.target.value;renderQuiz();});
-document.getElementById("fmode").addEventListener("change",e=>{fMode=e.target.value;renderQuiz();});
-document.getElementById("shuffle").addEventListener("click",()=>{
-  const ids=DATA.map(q=>q.id);
-  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
-  order=ids; renderQuiz();
-});
-document.getElementById("reset").addEventListener("click",e=>tapConfirm(e.currentTarget, ()=>{
-  store={s:{},wrong:[]}; save(); renderQuiz(); renderExam(); renderWrong();
-}));
-/* 手机友好的「再点一次确认」，不用弹窗 */
-function tapConfirm(btn, doIt){
-  if(btn.dataset.armed==="1"){ btn.dataset.armed=""; btn.classList.remove("armed"); btn.textContent=btn.dataset.txt||btn.textContent; doIt(); return; }
-  btn.dataset.txt=btn.textContent; btn.dataset.armed="1"; btn.classList.add("armed"); btn.textContent="再点一次确认";
-  setTimeout(()=>{ if(btn.dataset.armed==="1"){ btn.dataset.armed=""; btn.classList.remove("armed"); btn.textContent=btn.dataset.txt; } }, 2600);
-}
-
-/* ---------- 真题（可作答） ---------- */
-let curPaper=0, curExamQ=[];
-const examTabs=document.getElementById("examTabs"), examBox=document.getElementById("exambox"),
-      examStat=document.getElementById("examstat"), examBar=document.getElementById("exambar");
-function renderExamTabs(){
-  examTabs.innerHTML="";
-  PAST.forEach((p,i)=>{
-    const b=document.createElement("button");
-    b.textContent=p.tab+(i===curPaper?"":"");
-    if(i===curPaper) b.classList.add("on");
-    b.addEventListener("click",()=>{curPaper=i; renderExamTabs(); renderExam();});
-    examTabs.appendChild(b);
-  });
-}
-function renderExam(){
-  const p=PAST[curPaper]; examBox.innerHTML=""; curExamQ=[];
-  const meta=document.createElement("div"); meta.className="meta";
-  meta.innerHTML=p.meta.map(s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")).join("<br>");
-  examBox.appendChild(meta);
-  p.parts.forEach((part,piIdx)=>{
-    const h=document.createElement("h4"); h.className="ptitle"; h.textContent=part.title; examBox.appendChild(h);
-    if(part.kind==="obj"){
-      curExamQ = curExamQ.concat(EXAMQ.filter(x=>x.paper===curPaper && x.pid===piIdx));
-      EXAMQ.filter(x=>x.paper===curPaper && x.pid===piIdx).forEach(q=>{
-        examBox.appendChild(buildCard(q, q.tag, true));
-      });
-    }else{
-      const ol=document.createElement("ol"); ol.className="ptext";
-      (part.text||[]).forEach(t=>{const li=document.createElement("li"); li.textContent=t; ol.appendChild(li);});
-      examBox.appendChild(ol);
-    }
-  });
-  if(p.notes && p.notes.length){
-    const d=document.createElement("details"); d.className="sec";
-    const s=document.createElement("summary"); s.textContent="易错提示"; s.style.fontSize="14.5px";
-    const bd=document.createElement("div"); bd.className="body"; bd.innerHTML=p.notesHtml;
-    d.append(s,bd); examBox.appendChild(d);
-  }
-  updateExamStat();
-}
-function updateExamStat(){
-  let done=0,ok=0;
-  curExamQ.forEach(q=>{const s=store.s[q.id]; if(s){done++; if(s.ok) ok++;}});
-  examStat.innerHTML='已答 <b>'+done+'</b>/'+curExamQ.length+'　答对 <b>'+ok+'</b>　正确率 <b>'+(done?Math.round(ok/done*100):0)+'%</b>';
-  examBar.style.width=(curExamQ.length?done/curExamQ.length*100:0)+"%";
-}
-document.getElementById("examReset").addEventListener("click",e=>tapConfirm(e.currentTarget, ()=>{
-  curExamQ.forEach(q=>{delete store.s[q.id];});
-  save(); renderExam(); updateQuizStat(); updateWrongStat();
-}));
-function refreshStats(){ updateQuizStat(); updateExamStat(); updateWrongStat(); }
-
-/* ---------- 错题本 ---------- */
-const wrongList=document.getElementById("wronglist"), wrongStat=document.getElementById("wrongstat");
-let wFilter="all";
 function renderWrong(){
   wrongList.innerHTML="";
   let ids=wrongIds();
@@ -430,16 +589,16 @@ function renderWrong(){
   if(wFilter==="exam") ids=ids.filter(id=>id[0]==="p");
   updateWrongStat();
   if(!ids.length){
-    wrongList.innerHTML='<div class="empty">错题本是空的<br>刷题或做真题时答错的题会自动出现在这里</div>';
+    wrongList.innerHTML='<div class="empty">错题本是空的<br>在模拟考或真题里答错的题，交卷后会自动出现在这里</div>';
     return;
   }
   ids.forEach(id=>{
     const q=ALL[id]; const isExam=(q.tag!==undefined);
-    const tagText = isExam ? q.tag : (TYPE[q.t]+" · "+CHTAG[q.ch]);
-    const card = buildCard(q, tagText, isExam);
+    const tagText = isExam ? q.tag : (TYPE[q.t]+" · "+(CHTAG[q.ch]||""));
+    const card = wrongCard(q, tagText);
     if(store.s[q.id]){
       const btn=document.createElement("button"); btn.textContent="重做"; btn.style.marginTop="6px";
-      btn.addEventListener("click",()=>{ delete store.s[q.id]; save(); renderWrong(); updateQuizStat(); });
+      btn.addEventListener("click",()=>{ delete store.s[q.id]; save(); renderWrong(); });
       card.appendChild(btn);
     }
     wrongList.appendChild(card);
@@ -451,12 +610,17 @@ function updateWrongStat(){
   wrongStat.innerHTML='错题 <b>'+ids.length+'</b> 道（题库 '+nq+' · 真题 '+ne+'）';
 }
 document.getElementById("wfilter").addEventListener("change",e=>{wFilter=e.target.value; renderWrong();});
+function tapConfirm(btn, doIt){
+  if(btn.dataset.armed==="1"){ btn.dataset.armed=""; btn.classList.remove("armed"); btn.textContent=btn.dataset.txt||btn.textContent; doIt(); return; }
+  btn.dataset.txt=btn.textContent; btn.dataset.armed="1"; btn.classList.add("armed"); btn.textContent="再点一次确认";
+  setTimeout(()=>{ if(btn.dataset.armed==="1"){ btn.dataset.armed=""; btn.classList.remove("armed"); btn.textContent=btn.dataset.txt; } }, 2600);
+}
 document.getElementById("wclear").addEventListener("click",e=>tapConfirm(e.currentTarget, ()=>{
-  store.wrong=[]; save(); renderWrong(); updateQuizStat();
+  store.wrong=[]; save(); renderWrong();
 }));
 
-/* ---------- 版本号 / 新版本提示 / 错误提示 / 离线缓存（Service Worker） ---------- */
-const APP_VER="2027-01-01.4";
+/* ---------- 版本号 / 更新提示 / 错误提示 / Service Worker ---------- */
+const APP_VER="2027-01-01.5";
 document.getElementById("ver").textContent="手机版 "+APP_VER;
 window.addEventListener("error",ev=>{const b=document.getElementById("errbar"); b.style.display="block"; b.textContent="脚本错误："+(ev.message||ev.error||"未知");});
 document.getElementById("updChip").addEventListener("click",()=>location.reload());
@@ -475,9 +639,10 @@ if("serviceWorker" in navigator){
   });
 }
 
-renderExamTabs();
-renderExam();
-renderQuiz();
+/* ---------- 启动 ---------- */
+renderSetup();
+renderPastTab();
+if(store.exam && !store.exam.submitted){ overlay.classList.remove("hide"); renderOverlay(); }
 updateWrongStat();
 </script>
 </body>
