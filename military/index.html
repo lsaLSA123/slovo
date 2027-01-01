@@ -103,6 +103,7 @@ mark{background:#fde68a;color:#111827;padding:0 2px;border-radius:3px}
 .ovbar .stat{flex:1;width:auto;margin:0;text-align:left}
 .ovbar button.act{padding:10px 20px}
 .ver{position:fixed;right:10px;bottom:10px;z-index:80;font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 8px;opacity:.9}
+body.exam-on .ver{display:none}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:90;background:var(--brand);color:#fff;border:none;border-radius:20px;padding:9px 16px;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
 .errbar{position:fixed;left:0;right:0;bottom:0;z-index:95;background:#b91c1c;color:#fff;font-size:12px;padding:8px 10px;display:none;white-space:pre-wrap}
 </style>
@@ -302,7 +303,8 @@ function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
 function tickTimer(){ const s=store.exam; if(!s || s.submitted){ stopTimer(); return; } ovTime.textContent="已用时 "+fmtTime((Date.now()-s.start)/1000); }
 function startTimer(){ stopTimer(); tickTimer(); timerId=setInterval(tickTimer,1000); }
 
-function openSession(s){ store.exam=s; save(); overlay.classList.remove("hide"); renderOverlay(); }
+function hideOverlay(){ overlay.classList.add("hide"); document.body.classList.remove("exam-on"); stopTimer(); }
+function openSession(s){ store.exam=s; save(); overlay.classList.remove("hide"); document.body.classList.add("exam-on"); renderOverlay(); }
 
 function startMock(scope, kind){
   const pool=DATA.filter(q=>scope===0||q.ch===scope);
@@ -430,15 +432,15 @@ function summaryCard(){
     '<div class="sub">答对 '+s.okCount+' / '+s.items.length+' 题 · 用时 '+fmtTime(s.dur||0)+' · 答错已自动进错题本</div>';
   const row=document.createElement("div"); row.className="row";
   const b1=document.createElement("button"); b1.className="act"; b1.textContent="再来一套"; b1.onclick=again;
-  const b2=document.createElement("button"); b2.textContent="看错题本"; b2.onclick=()=>{ overlay.classList.add("hide"); switchTab("wrong"); };
-  const b3=document.createElement("button"); b3.textContent="关闭"; b3.onclick=()=>{ overlay.classList.add("hide"); renderSetup(); renderPastTab(); };
+  const b2=document.createElement("button"); b2.textContent="看错题本"; b2.onclick=()=>{ hideOverlay(); switchTab("wrong"); };
+  const b3=document.createElement("button"); b3.textContent="关闭"; b3.onclick=()=>{ hideOverlay(); renderSetup(); renderPastTab(); };
   row.append(b1,b2,b3); el.appendChild(row);
   return el;
 }
 function renderOverlay(){
   const s=store.exam;
-  if(!s){ overlay.classList.add("hide"); return; }
-  overlay.classList.remove("hide");
+  if(!s){ document.body.classList.remove("exam-on"); overlay.classList.add("hide"); return; }
+  overlay.classList.remove("hide"); document.body.classList.add("exam-on");
   ovBody.innerHTML="";
   if(!s.submitted){
     ovTitle.textContent=s.title;
@@ -468,7 +470,7 @@ function renderOverlay(){
   ovBody.scrollTop=0;
 }
 document.getElementById("ovBack").addEventListener("click",()=>{
-  overlay.classList.add("hide"); stopTimer();
+  hideOverlay();
   renderSetup(); renderPastTab(); renderWrong();
 });
 
@@ -480,12 +482,12 @@ function renderSetup(){
   if(s.submitted){
     card.innerHTML='<h4>上次成绩 · '+esc(s.title)+'</h4><p>'+fmtPts(s.score)+' / '+fmtPts(s.total)+' 分 · 答对 '+s.okCount+'/'+s.items.length+' 题 · 用时 '+fmtTime(s.dur||0)+'</p>';
     const b=document.createElement("button"); b.className="act"; b.textContent="查看回顾"; b.style.marginTop="8px";
-    b.onclick=()=>{ overlay.classList.remove("hide"); renderOverlay(); };
+    b.onclick=()=>{ overlay.classList.remove("hide"); document.body.classList.add("exam-on"); renderOverlay(); };
     card.appendChild(b);
   } else {
     card.innerHTML='<h4>未交卷的考试</h4><p>'+esc(s.title)+' · 已答 '+answeredCount(s)+'/'+s.items.length+'</p>';
     const b=document.createElement("button"); b.className="act"; b.textContent="继续作答"; b.style.marginTop="8px";
-    b.onclick=()=>{ overlay.classList.remove("hide"); renderOverlay(); };
+    b.onclick=()=>{ overlay.classList.remove("hide"); document.body.classList.add("exam-on"); renderOverlay(); };
     card.appendChild(b);
   }
   box.appendChild(card);
@@ -620,7 +622,7 @@ document.getElementById("wclear").addEventListener("click",e=>tapConfirm(e.curre
 }));
 
 /* ---------- 版本号 / 更新提示 / 错误提示 / Service Worker ---------- */
-const APP_VER="2027-01-01.5";
+const APP_VER="2027-01-01.6";
 document.getElementById("ver").textContent="手机版 "+APP_VER;
 window.addEventListener("error",ev=>{const b=document.getElementById("errbar"); b.style.display="block"; b.textContent="脚本错误："+(ev.message||ev.error||"未知");});
 document.getElementById("updChip").addEventListener("click",()=>location.reload());
@@ -642,7 +644,7 @@ if("serviceWorker" in navigator){
 /* ---------- 启动 ---------- */
 renderSetup();
 renderPastTab();
-if(store.exam && !store.exam.submitted){ overlay.classList.remove("hide"); renderOverlay(); }
+if(store.exam && !store.exam.submitted){ overlay.classList.remove("hide"); document.body.classList.add("exam-on"); renderOverlay(); }
 updateWrongStat();
 </script>
 </body>
