@@ -1,6 +1,6 @@
 /* 军事理论手机版 Service Worker
    导航请求：网络优先（保证拿到最新版），断网时回退到上次缓存（考场没网也能用） */
-const CACHE = "slovo-military-2027-01-01.4";
+const CACHE = "slovo-military-2027-01-01.5";
 const INDEX = new URL("index.html", self.location).href;
 
 self.addEventListener("install", () => { self.skipWaiting(); });
