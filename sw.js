@@ -1,6 +1,6 @@
 /* Service Worker：让网页版可以离线打开 / 安装到桌面（PWA）。
  * 发版时把 VER 改成新版本号（和 index.html 的 ?v= 一致），旧缓存自动清掉。 */
-var VER = '18';
+var VER = '19';
 var CACHE = 'slovo-' + VER;
 var SHELL = [
   './',
@@ -68,5 +68,6 @@ self.addEventListener('fetch', function (e) {
     })
   );
 });
+
 
 
