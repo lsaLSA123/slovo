@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "2.0.7",
+  "versionCode": 18,
+  "versionName": "2.1.0",
   "apkUrl": "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   "webUrl": "https://lsalsa123.github.io/slovo/",
-  "notes": "2.0.7：全部词书里，教程 1–4 的各课默认折叠成一个「教程X · 各课」条，点一下展开/收起。"
+  "notes": "2.1.0：新增「语音说意思」——翻卡/写中文模式下点🎤说中文意思，自动判对错并列出常见义项；需装新版 APK（带麦克风权限与语音识别）。"
 }
