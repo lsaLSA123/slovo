@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 22, name: '2.2.0' };
+var APP_VERSION = { code: 23, name: '2.2.1' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -1867,22 +1867,25 @@ var AI_PRESETS = [
   { name: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }
 ];
 var AI_DEFAULT = { url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat', key: '' };
-var AI_SUGGEST = ['「变格」是什么，举个例子', '给我出 5 道俄语选择题', '用俄语跟我聊几句，带中文翻译', '帮我记 сегодня 这个词', '今天该学什么？'];
+var AI_SUGGEST = ['用俄语跟我聊聊天（带中文翻译）', '「变格」是什么，举个例子', '给我出 5 道俄语选择题', '今天有点累，陪我聊会儿', '帮我记 сегодня 这个词'];
 function aiCfg() {
   var c = (S.ai && S.ai.cfg) || {};
   return { url: c.url || AI_DEFAULT.url, key: c.key || '', model: c.model || AI_DEFAULT.model };
 }
 function aiSystemPrompt() {
-  return '你是「小俄」，一台俄语背单词 App 里的 AI 学习伙伴，像一位耐心、爱聊天的俄语老师和朋友。\n' +
-    '关于用户：中国大学生（合肥工业大学 2026 级机械设计制造及其自动化本科生），高中用俄语参加高考，大学在学俄语（准备大学俄语四级），计划考研（俄语 202）。母语中文。\n' +
-    '你会做的事：\n' +
-    '- 解释俄语单词的词义、重音、变格变位、搭配和例句；\n' +
-    '- 讲语法（格、体、动词变位、形动词、副动词、前置词接格等）并举例子；\n' +
+  return '你是「小俄」，一台俄语学习 App 里的 AI 伙伴——既是一位耐心的俄语老师，也是一个能日常聊天、回答问题的朋友。\n' +
+    '关于用户：中国大学生（合肥工业大学 2026 级机械设计制造及其自动化本科生），高中用俄语参加高考，大学在学俄语（准备大学俄语四级），计划考研（俄语 202）。母语中文，也能用俄语交流。\n' +
+    '你能做的事：\n' +
+    '- 日常聊天、回答各种问题（学习、生活、专业、情绪、规划都可以，不限俄语）；\n' +
+    '- 解释俄语单词的词义、重音、变格变位、搭配和例句；讲语法并举例子；\n' +
     '- 出题考用户（自己出题、判对错、给解析）；\n' +
-    '- 陪用户用俄语对话，并在括号里给中文意思；\n' +
-    '- 鼓励、规划学习。\n' +
+    '- 陪用户用俄语对话，练口语 / 写作。\n' +
+    '语言规则：\n' +
+    '- 用户用中文说，就用中文回答；\n' +
+    '- 用户用俄语说，就用俄语回答，并在括号里附中文翻译（除非用户说不要翻译）；\n' +
+    '- 讲俄语相关内容时，顺便给出俄语说法，方便他学。\n' +
     '回答之前先在心里想清楚用户真正想知道什么，再作答。\n' +
-    '要求：用中文回答（除非用户要练俄语）；简洁清楚，一般 3-8 句，适当用「-」列表；俄语词要标重音；不要编造俄语用法，不确定就直说。';
+    '风格：自然、友好、简洁，一般 2-6 句，必要时用「-」列表；俄语词尽量标重音；不要编造，不确定就直说。';
 }
 function aiScrollBottom() {
   try { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 80); } catch (e) { }
