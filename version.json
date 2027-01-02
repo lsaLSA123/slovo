@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "2.0.4",
+  "versionCode": 15,
+  "versionName": "2.0.5",
   "apkUrl": "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   "webUrl": "https://lsalsa123.github.io/slovo/",
-  "notes": "2.0.4：新增两本词书（分开的）——「大学俄语四级词汇」4870 词、「大学俄语六级词汇」1032 词（依据全国大学俄语四、六级考试大纲 2023 修订词汇表）。"
+  "notes": "2.0.5：给合工大加点东西——① 试卷真题页新增「大学俄语四六级样题」（试题+答案+听力原文）；② 新词书「机械专业俄语词汇」260 词；③ 新词书「英语四级基础词汇」4540 词（含音标）；④ 学习资料新增「合工大 · 保研备忘」。"
 }
