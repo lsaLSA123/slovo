@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 14, name: '2.0.4' };
+var APP_VERSION = { code: 15, name: '2.0.5' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -35,7 +35,7 @@ var MODULES = [
   { k: '入', name: '批量导入词表', desc: '把书上的词导进来', c: 10, act: 'import' },
   { k: '资', name: '学习资料', desc: '词汇 · 学习方法 · 教材 · 录音', c: 3, act: 'library' },
   { k: '法', name: '语法专题', desc: '动词 · 副动词 · 前置词 · 接格 · 数词 · 变格', c: 4, act: 'ghub' },
-  { k: '卷', name: '高考真题', desc: '2001–2023 试卷 · 听力', c: 5, act: 'elib' }
+  { k: '卷', name: '试卷真题', desc: '高考真题 · 四六级样题', c: 5, act: 'elib' }
 ];
 
 function esc(s) {
@@ -1549,7 +1549,7 @@ function screenLibrary() {
   }
   var lib = libData();
   /* 语法 / 高考真题 已各自单独成页，这里不再列出 */
-  var catExclude = { grammar: 1, exam: 1 };
+  var catExclude = { grammar: 1, exam: 1, cet: 1 };
   var catsAll = (lib.cats || []).filter(function (c) { return !catExclude[c.id]; });
   var itemsAll = (lib.items || []).filter(function (x) { return !catExclude[x.cat]; });
   var cats = catsAll;
@@ -1608,17 +1608,30 @@ function screenGrammarHub() {
 }
 
 /* ---- 高考真题（试卷） ---- */
+var elibUi = { tab: 'gaokao' };
 function screenExamLib() {
-  if (!window.SLOVO_LIBRARY) { libEnsure(); return subHead('高考真题') + '<div class="card empty"><div class="empty-title">正在加载资料…</div></div>'; }
+  if (!window.SLOVO_LIBRARY) { libEnsure(); return subHead('试卷真题') + '<div class="card empty"><div class="empty-title">正在加载资料…</div></div>'; }
   var lib = libData();
-  var all = (lib.items || []).filter(function (x) { return x.cat === 'exam'; });
-  all.sort(function (a, b) {
+  var gaokao = (lib.items || []).filter(function (x) { return x.cat === 'exam'; });
+  var cet = (lib.items || []).filter(function (x) { return x.cat === 'cet'; });
+  gaokao.sort(function (a, b) {
     function yr(x) { if (x.title.indexOf('听力') >= 0) return 9999; var m = /(\d{4})/.exec(x.title); return m ? +m[1] : 0; }
     return yr(b) - yr(a);
   });
-  var html = subHead('高考真题', '<span class="subright">' + all.length + ' 份</span>');
+  var html = subHead('试卷真题', '<span class="subright">' + (gaokao.length + cet.length) + ' 份</span>');
+  html += '<div class="chips lib-chips"><div class="chip-btn ' + (elibUi.tab === 'gaokao' ? 'active' : '') + '" onclick="App.examLibTab(\'gaokao\')">高考真题 ' + gaokao.length + '</div><div class="chip-btn ' + (elibUi.tab === 'cet' ? 'active' : '') + '" onclick="App.examLibTab(\'cet\')">大学俄语四六级样题 ' + cet.length + '</div></div>';
+  if (elibUi.tab === 'cet') {
+    html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">全国大学俄语四、六级考试（2023 修订大纲）官方样题、答案与听力原文。配合「大学俄语四级/六级词汇」词书使用。</div>';
+    html += '<div class="lib-list">' + cet.map(function (it) {
+      var isLv6 = it.title.indexOf('六级') >= 0;
+      var isAns = it.title.indexOf('答案') >= 0;
+      var isLis = it.title.indexOf('听力') >= 0;
+      return '<div class="lib-item" onclick="App.openLib(\'' + it.id + '\')"><div class="li-ico li-docx">' + (isLv6 ? '6' : '4') + '</div><div class="li-main"><div class="li-title">' + esc(it.title) + '</div><div class="li-meta">' + (isAns ? '答案' : isLis ? '听力原文' : '试题') + ' · ' + Math.round((it.chars || (it.text || '').length) / 100) / 10 + ' 千字</div></div><div class="li-go">›</div></div>';
+    }).join('') + '</div>';
+    return html;
+  }
   html += '<div class="small muted" style="margin:2px 2px 10px;line-height:1.7">2001–2023 年高考俄语试卷及参考答案（含听力真题）。点开在软件里读全文；想看原卷排版可点底部「用系统应用打开原文件」。</div>';
-  html += '<div class="lib-list">' + all.map(function (it) {
+  html += '<div class="lib-list">' + gaokao.map(function (it) {
     var isListen = it.title.indexOf('听力') >= 0;
     var yr = isListen ? '听' : ((/(\d{4})/.exec(it.title) || ['', ''])[1] || '卷');
     return '<div class="lib-item" onclick="App.openLib(\'' + it.id + '\')"><div class="li-ico li-pdf">' + yr + '</div><div class="li-main"><div class="li-title">' + esc(it.title) + '</div><div class="li-meta">' + (it.text ? Math.round((it.chars || it.text.length) / 100) / 10 + ' 千字 · 可在线阅读' : 'PDF') + '</div></div><div class="li-go">›</div></div>';
@@ -1662,6 +1675,7 @@ var App = {
   back: back, switchTab: switchTab, go: function (n, p) { go(n, p); }, toast: toast,
   libCat: function (c) { libUi.cat = c; render(); window.scrollTo(0, 0); },
   ghubTopic: function (t) { ghubUi.topic = t; render(); window.scrollTo(0, 0); },
+  examLibTab: function (t) { elibUi.tab = t; render(); window.scrollTo(0, 0); },
   libOpen: function (id) { var it = libItem(id); if (it) openLibFile(it); },
   libZoom: function () {
     var v = document.querySelector('.lib-viewer'); if (!v) return;
