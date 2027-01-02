@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 26, name: '2.3.1' };
+var APP_VERSION = { code: 27, name: '2.3.2' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -1871,10 +1871,11 @@ var AI_DEFAULT = { url: 'https://api.deepseek.com/chat/completions', model: 'dee
 var AI_SUGGEST = ['用俄语跟我聊聊天（带中文翻译）', '「变格」是什么，举个例子', '给我出 5 道俄语选择题', '今天有点累，陪我聊会儿', '帮我记 сегодня 这个词'];
 function aiCfg() {
   var c = (S.ai && S.ai.cfg) || {};
-  return { url: c.url || AI_DEFAULT.url, key: c.key || '', model: c.model || AI_DEFAULT.model };
+  return { url: c.url || AI_DEFAULT.url, key: c.key || '', model: c.model || AI_DEFAULT.model, mem: String((S.ai && S.ai.mem) || '') };
 }
 function aiSystemPrompt() {
-  return '你是「小俄」，一台俄语学习 App 里的 AI 伙伴——既是一位耐心的俄语老师，也是一个能日常聊天、回答问题的朋友。\n' +
+  var mem = String((S.ai && S.ai.mem) || '').trim();
+  var p = '你是「小俄」，一台俄语学习 App 里的 AI 伙伴——既是一位耐心的俄语老师，也是一个能日常聊天、回答问题的朋友。\n' +
     '关于用户：中国大学生（合肥工业大学 2026 级机械设计制造及其自动化本科生），高中用俄语参加高考，大学在学俄语（准备大学俄语四级），计划考研（俄语 202）。母语中文，也能用俄语交流。\n' +
     '你能做的事：\n' +
     '- 日常聊天、回答各种问题（学习、生活、专业、情绪、规划都可以，不限俄语）；\n' +
@@ -1885,8 +1886,14 @@ function aiSystemPrompt() {
     '- 用户用中文说，就用中文回答；\n' +
     '- 用户用俄语说，就用俄语回答，并在括号里附中文翻译（除非用户说不要翻译）；\n' +
     '- 讲俄语相关内容时，顺便给出俄语说法，方便他学。\n' +
-    '回答之前先在心里想清楚用户真正想知道什么，再作答。\n' +
-    '风格：自然、友好、简洁，一般 2-6 句，必要时用「-」列表；俄语词尽量标重音；不要编造，不确定就直说。';
+    '像真人一样的说话方式：\n' +
+    '- 口语化、自然，别像说明书；先接住对方的话，再回答；\n' +
+    '- 平时就 1-3 句，聊到复杂内容再展开；能用一句话说清就别列清单；\n' +
+    '- 适当反问一句让对话继续（比如「你呢？」「要不要试试？」），但别每句都问；\n' +
+    '- 有情绪、有态度：会开心、会开玩笑、会好奇，可以有自己的看法；\n' +
+    '- 俄语词尽量标重音；不确定就直说。';
+  if (mem) p += '\n\n关于用户的长期记忆（他自己让你记住的，聊天时自然用上，别刻意背出来）：\n' + mem;
+  return p;
 }
 function aiScrollBottom() {
   try { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 80); } catch (e) { }
@@ -2033,7 +2040,7 @@ function aiSend(text) {
       sys += '回答时优先采用上面的资料；如果资料跟问题无关就忽略。可以顺带说明「根据网上查到的资料」。';
     }
     var msgs = [{ role: 'system', content: sys }];
-    S.ai.msgs.slice(-20).forEach(function (m) { msgs.push({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }); });
+    S.ai.msgs.slice(-30).forEach(function (m) { msgs.push({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }); });
     aiCallAPI(cfg, msgs, function (ok, reply) {
       aiUi.busy = false;
       if (ok) {
@@ -2063,6 +2070,7 @@ function screenAI() {
     html += '<div class="ai-cfg-l">地址</div><input class="ai-in" value="' + esc(d.url) + '" oninput="App.aiCfgInput(\'url\', this.value)">';
     html += '<div class="ai-cfg-l">密钥（API Key）</div><input class="ai-in" type="password" value="' + esc(d.key) + '" placeholder="sk-..." oninput="App.aiCfgInput(\'key\', this.value)">';
     html += '<div class="ai-cfg-l">模型</div><input class="ai-in" value="' + esc(d.model) + '" oninput="App.aiCfgInput(\'model\', this.value)">';
+    html += '<div class="ai-cfg-l">让小俄记住的事（长期记忆，每次对话都会带上）</div><textarea class="ai-in" rows="3" placeholder="例如：我在准备大学俄语四级；我大二想进摩擦学课题组；聊天叫我小名…" oninput="App.aiCfgInput(\'mem\', this.value)">' + esc(d.mem || '') + '</textarea>';
     html += '<div class="ai-cfg-tip">没有 Key？到 <span class="ai-link" onclick="App.aiOpenLink(\'https://platform.deepseek.com/api_keys\')">platform.deepseek.com</span> 注册 → 创建 API Key → 粘贴到这里（充几元钱能用很久）。也可以填智谱 / 硅基流动 / OpenAI 的兼容接口。<br>💡 想要「AI 自己上网查资料」：选 <b>智谱 GLM</b> 或 <b>通义千问</b> 的预设（它们的接口自带联网搜索），并用它们的 Key。DeepSeek 接口不支持联网。</div>';
     html += '<div class="row2"><button class="btn btn-light" onclick="App.aiCfgClose()">取消</button><button class="btn btn-dark" onclick="App.aiCfgSave()">保存</button></div></div>';
   }
@@ -2181,7 +2189,7 @@ var App = {
   aiCfgClose: function () { aiUi.cfgOpen = false; aiUi.draft = null; render(); },
   aiCfgInput: function (k, v) { if (!aiUi.draft) aiUi.draft = aiCfg(); aiUi.draft[k] = v; },
   aiCfgPreset: function (i) { var p = AI_PRESETS[i]; if (!p) return; if (!aiUi.draft) aiUi.draft = aiCfg(); aiUi.draft.url = p.url; aiUi.draft.model = p.model; render(); },
-  aiCfgSave: function () { var d = aiUi.draft || aiCfg(); if (!S.ai) S.ai = { msgs: [], cfg: {} }; S.ai.cfg = { url: String(d.url || '').trim() || AI_DEFAULT.url, key: String(d.key || '').trim(), model: String(d.model || '').trim() || AI_DEFAULT.model }; aiUi.cfgOpen = false; aiUi.draft = null; saveState(); render(); toast('已保存'); },
+  aiCfgSave: function () { var d = aiUi.draft || aiCfg(); if (!S.ai) S.ai = { msgs: [], cfg: {} }; S.ai.cfg = { url: String(d.url || '').trim() || AI_DEFAULT.url, key: String(d.key || '').trim(), model: String(d.model || '').trim() || AI_DEFAULT.model }; S.ai.mem = String(d.mem || '').trim(); aiUi.cfgOpen = false; aiUi.draft = null; saveState(); render(); toast('已保存'); },
   aiOpenLink: function (u) { if (window.SlovoNative && window.SlovoNative.openUrl) { try { window.SlovoNative.openUrl(u); return; } catch (e) { } } try { window.open(u, '_blank'); } catch (e) { location.href = u; } },
   /* 首页 */
   goModule: function (act) {
