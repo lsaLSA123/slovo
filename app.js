@@ -846,7 +846,26 @@ window.__voiceError = function (msg) {
   if (msg) toast(msg);
 };
 function voiceSenses(m) {
-  return String(m || '').split(/[；;，,]/).map(function (s) { return s.replace(/^[0-9\.、\s]+/, '').trim(); }).filter(function (s) { return s.length; });
+  return String(m || '').split(/[；;，,]/).map(function (s) {
+    return s.replace(/[（(][^）)]*[）)]/g, '').replace(/^[0-9\.、\s]+/, '').trim();
+  }).filter(function (s) { return s.length; });
+}
+function voiceNorm(s) {
+  return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[\s，。、！？!?,.;；:：'"“”‘’()（）\-]/g, '');
+}
+/* 语音说的句子往往多字少字：双向包含就算对 */
+function voiceMatch(text, m) {
+  var v = voiceNorm(text);
+  if (!v) return false;
+  var senses = voiceSenses(m);
+  for (var i = 0; i < senses.length; i++) {
+    var it = voiceNorm(senses[i]);
+    if (!it) continue;
+    if (v === it) return true;
+    if (it.length >= 2 && v.indexOf(it) >= 0) return true;
+    if (v.length >= 2 && it.indexOf(v) >= 0) return true;
+  }
+  return false;
 }
 function voiceFeedbackHtml(w, v) {
   var senses = voiceSenses(w.m);
@@ -855,7 +874,7 @@ function voiceFeedbackHtml(w, v) {
   if (!v.right) html += '<div class="vfb-line">参考答案：' + esc(w.m) + '</div>';
   if (senses.length > 1) {
     html += '<div class="vfb-senses"><span class="vfb-label">常见意思：</span>' + senses.map(function (s) {
-      var hit = v.right && checkMeaning(v.text, s);
+      var hit = v.right && voiceMatch(v.text, s);
       return '<span class="vfb-chip' + (hit ? ' hit' : '') + '">' + esc(s) + '</span>';
     }).join('') + '</div>';
   }
@@ -867,7 +886,7 @@ function voiceJudge(text) {
   text = String(text || '').trim();
   if (!text) { render(); toast('没听清，再说一次'); return; }
   var w = sess.current;
-  var right = checkMeaning(text, w.m);
+  var right = voiceMatch(text, w.m);
   if (sess.mode === 'flip') {
     if (sess.voice) { render(); return; }
     sess.revealed = true;
