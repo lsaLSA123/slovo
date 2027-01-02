@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "2.0.6",
+  "versionCode": 17,
+  "versionName": "2.0.7",
   "apkUrl": "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   "webUrl": "https://lsalsa123.github.io/slovo/",
-  "notes": "2.0.6：选择词书页新增「四六级」标签，单独列出大学俄语四级词汇（4870）和六级词汇（1032）。"
+  "notes": "2.0.7：全部词书里，教程 1–4 的各课默认折叠成一个「教程X · 各课」条，点一下展开/收起。"
 }
