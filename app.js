@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 23, name: '2.2.1' };
+var APP_VERSION = { code: 24, name: '2.2.2' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -194,7 +194,7 @@ function last7Chart() {
 /* ================= 状态 ================= */
 function defaultState() {
   return {
-    cards: {}, daily: {}, settings: { dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false },
+    cards: {}, daily: {}, settings: { dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false, aiSpeak: true },
     checkins: {}, fav: {}, intimacy: { total: 0, day: '', dayEarned: 0 },
     combo: 0, totalReviews: 0, lastMode: 'flip', bookId: 'kaoyan',
     customWords: [], vocabEstimate: null, dictationWrong: {}, rootWrong: {}
@@ -209,7 +209,7 @@ function loadState() {
       var obj = JSON.parse(raw) || {};
       var d = defaultState();
       Object.keys(d).forEach(function (k) { if (obj[k] === undefined) obj[k] = d[k]; });
-      obj.settings = Object.assign({ dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false }, obj.settings || {});
+      obj.settings = Object.assign({ dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false, aiSpeak: true }, obj.settings || {});
       S = obj;
     }
   } catch (e) { S = defaultState(); }
@@ -1890,6 +1890,51 @@ function aiSystemPrompt() {
 function aiScrollBottom() {
   try { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 80); } catch (e) { }
 }
+function aiSpeakSegments(text) {
+  var out = [], cur = '', lang = '';
+  var chars = Array.from(String(text || ''));
+  for (var i = 0; i < chars.length; i++) {
+    var ch = chars[i], l = null;
+    if (/[\u0400-\u04FF]/.test(ch)) l = 'ru';
+    else if (/[\u4e00-\u9fff]/.test(ch)) l = 'zh';
+    if (l && lang && l !== lang) { if (cur.trim()) out.push({ t: cur, lang: lang }); cur = ''; }
+    if (l) lang = l;
+    cur += ch;
+  }
+  if (cur.trim()) out.push({ t: cur, lang: lang || 'zh' });
+  return out.filter(function (x) { return /[0-9A-Za-z\u0400-\u04FF\u4e00-\u9fff]/.test(x.t); });
+}
+function aiDetectLang(text) {
+  var cy = (String(text || '').match(/[\u0400-\u04FF]/g) || []).length;
+  var cj = (String(text || '').match(/[\u4e00-\u9fff]/g) || []).length;
+  return cy > cj ? 'ru' : 'zh';
+}
+/* 朗读一条回复：俄语用 ru-RU（标准莫斯科音），中文用普通话；混合时按语言分段依次读 */
+function aiSpeak(text) {
+  var clean = String(text || '').replace(/\*\*/g, '').replace(/[#`>]/g, '').replace(/^-\s*/gm, '').trim();
+  if (!clean) return false;
+  if (window.SlovoNative && window.SlovoNative.speak) {
+    try {
+      var segs = aiSpeakSegments(clean);
+      if (!segs.length) return false;
+      window.SlovoNative.speak(segs[0].t, segs[0].lang);
+      if (window.SlovoNative.speakAdd) {
+        for (var i = 1; i < segs.length; i++) window.SlovoNative.speakAdd(segs[i].t, segs[i].lang);
+      }
+      return true;
+    } catch (e) { }
+  }
+  try {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(clean);
+      u.lang = aiDetectLang(clean) === 'ru' ? 'ru-RU' : 'zh-CN';
+      window.speechSynthesis.speak(u);
+      return true;
+    }
+  } catch (e) { }
+  return false;
+}
 function aiCallAPI(cfg, messages, cb) {
   if (!cfg.key) { cb(false, '还没有填 AI 的 Key：点右上角「设置」填一个（推荐 DeepSeek，很便宜）。'); return; }
   var body = JSON.stringify({ model: cfg.model || 'deepseek-chat', messages: messages, stream: false, temperature: 0.7, max_tokens: 800 });
@@ -1926,12 +1971,13 @@ function aiSend(text) {
     if (ok) { S.ai.msgs.push({ r: 'a', t: reply }); if (S.ai.msgs.length > 80) S.ai.msgs = S.ai.msgs.slice(-80); }
     else aiUi.err = reply;
     saveState(); render(); aiScrollBottom();
+    if (ok && S.settings.aiSpeak) aiSpeak(reply);
   });
 }
 function screenAI() {
   var cfg = aiCfg();
   var html = subHead('AI 助手 · 小俄');
-  html += '<div class="ai-acts-row"><span class="ai-act" onclick="App.aiCfgOpen()">⚙ 设置</span><span class="ai-act" onclick="App.aiClear()">🧹 清空对话</span></div>';
+  html += '<div class="ai-acts-row"><span class="ai-act" onclick="App.aiToggleSpeak()">' + (S.settings.aiSpeak ? '🔊 自动朗读：开' : '🔇 自动朗读：关') + '</span><span class="ai-act" onclick="App.aiCfgOpen()">⚙ 设置</span><span class="ai-act" onclick="App.aiClear()">🧹 清空对话</span></div>';
   if (aiUi.cfgOpen) {
     var d = aiUi.draft || cfg;
     html += '<div class="ai-cfg"><div class="ai-cfg-t">接口设置（OpenAI 兼容）</div>';
@@ -1950,8 +1996,8 @@ function screenAI() {
     html += '<div class="ai-hint">试试问它：</div><div class="ai-sugg">' + AI_SUGGEST.map(function (s) { return '<span class="ai-sugg-i" onclick="App.aiSuggest(' + JSON.stringify(s).replace(/"/g, '&quot;') + ')">' + esc(s) + '</span>'; }).join('') + '</div>';
   }
   html += '<div class="ai-list" id="aiList">';
-  msgs.forEach(function (m) {
-    html += '<div class="ai-msg ' + (m.r === 'u' ? 'me' : 'bot') + '"><div class="ai-bubble">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div>';
+  msgs.forEach(function (m, i) {
+    html += '<div class="ai-msg ' + (m.r === 'u' ? 'me' : 'bot') + '"><div class="ai-bubble">' + esc(m.t).replace(/\n/g, '<br>') + (m.r === 'u' ? '' : ' <span class="ai-say" onclick="App.aiSay(' + i + ')">🔊</span>') + '</div></div>';
   });
   if (aiUi.busy) html += '<div class="ai-msg bot"><div class="ai-bubble ai-thinking">小俄思考中…</div></div>';
   if (aiUi.err) html += '<div class="ai-err">' + esc(aiUi.err) + '</div>';
@@ -2042,6 +2088,8 @@ var App = {
   aiSendInput: function () { var el = document.getElementById('aiInput'); var v = el ? el.value : ''; if (el) el.value = ''; aiSend(v); },
   aiSuggest: function (s) { aiSend(s); },
   aiClear: function () { if (!S.ai) return; S.ai.msgs = []; aiUi.err = ''; saveState(); render(); },
+  aiSay: function (i) { var m = S.ai && S.ai.msgs && S.ai.msgs[i]; if (!m) return; if (!aiSpeak(m.t)) toast('这台设备暂不支持朗读'); },
+  aiToggleSpeak: function () { S.settings.aiSpeak = !S.settings.aiSpeak; saveState(); render(); toast(S.settings.aiSpeak ? '已开启自动朗读：回复自动读出来' : '已关闭自动朗读：点气泡上的🔊才读'); },
   aiCfgOpen: function () { aiUi.cfgOpen = true; aiUi.draft = aiCfg(); render(); },
   aiCfgClose: function () { aiUi.cfgOpen = false; aiUi.draft = null; render(); },
   aiCfgInput: function (k, v) { if (!aiUi.draft) aiUi.draft = aiCfg(); aiUi.draft[k] = v; },
