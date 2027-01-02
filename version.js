@@ -1,7 +1,7 @@
 window.SLOVO_UPDATE = {
-  versionCode: 21,
-  versionName: "2.1.3",
+  versionCode: 22,
+  versionName: "2.2.0",
   apkUrl: "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   webUrl: "https://lsalsa123.github.io/slovo/",
-  notes: "2.1.3：语音改成「点一次就一直听」——没有时间限制，说对后自动跳到下一个词并继续听，再点一次🎤才停。"
+  notes: "2.2.0：新增「AI 助手 · 小俄」——首页独立模块里进，可以和你聊俄语、讲语法、出题、陪聊；在设置里填一个 API Key（推荐 DeepSeek）即可使用。"
 };
