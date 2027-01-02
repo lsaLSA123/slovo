@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 15, name: '2.0.5' };
+var APP_VERSION = { code: 16, name: '2.0.6' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -1010,10 +1010,11 @@ function screenBooks() {
   function isTextbook(b) { return b.group === 'textbook' || /^tb[1-4]$/.test(b.group || ''); }
   var list = BOOKS.filter(function (b) {
     if (tab === 'all') return true;
+    if (tab === 'cet') return /^cet[46]$/.test(b.id || '');
     return isTextbook(b) && (!group || b.group === group);
   });
   var html = subHead('选择词书');
-  html += '<div class="tabs2"><div class="tab2 ' + (tab === 'textbook' ? 'active' : '') + '" onclick="App.bookTab(\'textbook\')">教材同步（按课）</div><div class="tab2 ' + (tab === 'all' ? 'active' : '') + '" onclick="App.bookTab(\'all\')">全部词书</div></div>';
+  html += '<div class="tabs2"><div class="tab2 ' + (tab === 'textbook' ? 'active' : '') + '" onclick="App.bookTab(\'textbook\')">教材同步（按课）</div><div class="tab2 ' + (tab === 'cet' ? 'active' : '') + '" onclick="App.bookTab(\'cet\')">四六级</div><div class="tab2 ' + (tab === 'all' ? 'active' : '') + '" onclick="App.bookTab(\'all\')">全部词书</div></div>';
   if (tab === 'textbook') {
     html += '<div class="chips">' + ['', 'tb1', 'tb2', 'tb3', 'tb4'].map(function (g) {
       return '<div class="chip-btn ' + (group === g ? 'active' : '') + '" onclick="App.bookGroup(\'' + g + '\')">' + (g ? '教程' + g.slice(2) : '全部教材') + '</div>';
