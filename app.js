@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 18, name: '2.1.0' };
+var APP_VERSION = { code: 19, name: '2.1.1' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -2137,3 +2137,4 @@ if (window.__pendingUpdate) { window.__showUpdate(window.__pendingUpdate); windo
 checkUpdate(true);
 try { if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) navigator.serviceWorker.register('./sw.js'); } catch (e) { }
 })();
+
