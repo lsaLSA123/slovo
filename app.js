@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 19, name: '2.1.1' };
+var APP_VERSION = { code: 20, name: '2.1.2' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -771,7 +771,7 @@ function screenStudy() {
     if (!sess.revealed) html += '<div class="q-hint">轻点卡片，看释义</div>';
     else html += '<div class="q-divider"></div><div class="q-meaning">' + esc(cur.m) + '</div>';
     html += '</div>';
-    if (!sess.voice) html += '<div class="voice-row"><button class="voice-btn' + (voice.listening ? ' on' : '') + '" onclick="App.voiceStart()">' + (voice.listening ? '正在听，请说中文意思…' : '🎤 说出意思（语音）') + '</button></div>';
+    if (!sess.voice) html += '<div class="voice-row"><button class="voice-btn' + (voice.listening ? ' on' : '') + '" onclick="App.voiceStart()">' + (voice.listening ? '🎤 正在听… 说完直接说下一句（点此停）' : '🎤 说出意思（语音）') + '</button></div>';
     if (sess.voice) html += voiceFeedbackHtml(cur, sess.voice);
     if (sess.revealed && cur.ex) html += exBox(cur.ex);
     html += '<div class="mastered-bar" onclick="App.studyMastered()">✓ 已掌握 · 不再出现</div>';
@@ -804,7 +804,7 @@ function screenStudy() {
 }
 
 /* ================= 语音说意思 ================= */
-var voice = { listening: false };
+var voice = { listening: false, deadline: 0 };
 var webRec = null;
 function voiceApi() {
   if (window.SlovoNative && window.SlovoNative.startVoice) return 'native';
@@ -826,18 +826,31 @@ function voiceStart() {
     return;
   }
   try {
+    voice.deadline = Date.now() + 30000;
+    startWebRec();
+  } catch (e) { voice.listening = false; render(); toast('语音启动失败'); }
+}
+function startWebRec() {
+  try {
+    if (!voice.listening) return;
+    if (Date.now() > voice.deadline) { voiceStop(); render(); toast('语音时间到了，再点🎤继续说'); return; }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     webRec = new SR();
-    webRec.lang = 'zh-CN'; webRec.interimResults = false; webRec.maxAlternatives = 3;
+    webRec.lang = 'zh-CN'; webRec.continuous = true; webRec.interimResults = false; webRec.maxAlternatives = 3;
     webRec.onresult = function (e) {
       var t = '';
-      try { t = e.results[0][0].transcript || ''; } catch (x) { }
-      voice.listening = false; voiceJudge(t);
+      try { for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) { t = e.results[i][0].transcript || ''; break; } } } catch (x) { }
+      if (t) voiceJudge(t);
     };
-    webRec.onerror = function () { voice.listening = false; render(); toast('没听清，再说一次试试'); };
-    webRec.onend = function () { if (voice.listening) { voice.listening = false; render(); } };
+    webRec.onerror = function (ev) { if (ev && ev.error === 'no-speech') return; };
+    webRec.onend = function () { if (voice.listening) startWebRec(); };
     webRec.start();
   } catch (e) { voice.listening = false; render(); toast('语音启动失败'); }
+}
+function voiceStop() {
+  voice.listening = false;
+  try { if (window.SlovoNative && window.SlovoNative.stopVoice) window.SlovoNative.stopVoice(); } catch (e) { }
+  try { if (webRec) { webRec.onend = null; webRec.stop(); webRec = null; } } catch (e) { }
 }
 window.__voiceResult = function (text) { voice.listening = false; voiceJudge(String(text || '')); };
 window.__voiceError = function (msg) {
@@ -882,6 +895,7 @@ function voiceFeedbackHtml(w, v) {
   return html;
 }
 function voiceJudge(text) {
+  voiceStop();
   if (!sess || !sess.current) { render(); return; }
   text = String(text || '').trim();
   if (!text) { render(); toast('没听清，再说一次'); return; }
@@ -1905,7 +1919,7 @@ var App = {
     if (S.settings.autoNext) scheduleAutoNext();
   },
   studySpeak: function () { if (!sess || !sess.current) return; if (!playWordAudio(sess.current, sess.slow ? 0.6 : 1)) toast('这个词暂时没有音频'); },
-  voiceStart: function () { voiceStart(); },
+  voiceStart: function () { if (voice.listening) { voiceStop(); render(); return; } voiceStart(); },
   studySlow: function () { if (!sess) return; sess.slow = true; render(); App.studySpeak(); },
   studyReveal: function () { if (!sess || sess.revealed || sess.answered) return; sess.revealed = true; render(); },
   studyHint: function () {
