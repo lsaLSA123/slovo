@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 25, name: '2.3.0' };
+var APP_VERSION = { code: 26, name: '2.3.1' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -1864,6 +1864,7 @@ var AI_PRESETS = [
   { name: 'DeepSeek', url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
   { name: '智谱 GLM-4-Flash', url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4-flash' },
   { name: '硅基流动', url: 'https://api.siliconflow.cn/v1/chat/completions', model: 'Qwen/Qwen2.5-7B-Instruct' },
+  { name: '通义千问', url: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', model: 'qwen-plus' },
   { name: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }
 ];
 var AI_DEFAULT = { url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat', key: '' };
@@ -1992,7 +1993,11 @@ function aiSearchAll(q) {
 }
 function aiCallAPI(cfg, messages, cb) {
   if (!cfg.key) { cb(false, '还没有填 AI 的 Key：点右上角「设置」填一个（推荐 DeepSeek，很便宜）。'); return; }
-  var body = JSON.stringify({ model: cfg.model || 'deepseek-chat', messages: messages, stream: false, temperature: 0.7, max_tokens: 800 });
+  var bodyObj = { model: cfg.model || 'deepseek-chat', messages: messages, stream: false, temperature: 0.7, max_tokens: 800 };
+  var apiUrl = String(cfg.url || '');
+  if (apiUrl.indexOf('bigmodel.cn') >= 0) bodyObj.tools = [{ type: 'web_search', web_search: { enable: true } }];
+  else if (apiUrl.indexOf('dashscope') >= 0) bodyObj.enable_search = true;
+  var body = JSON.stringify(bodyObj);
   fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key }, body: body })
     .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, status: r.status, text: t }; }); })
     .then(function (res) {
@@ -2058,7 +2063,7 @@ function screenAI() {
     html += '<div class="ai-cfg-l">地址</div><input class="ai-in" value="' + esc(d.url) + '" oninput="App.aiCfgInput(\'url\', this.value)">';
     html += '<div class="ai-cfg-l">密钥（API Key）</div><input class="ai-in" type="password" value="' + esc(d.key) + '" placeholder="sk-..." oninput="App.aiCfgInput(\'key\', this.value)">';
     html += '<div class="ai-cfg-l">模型</div><input class="ai-in" value="' + esc(d.model) + '" oninput="App.aiCfgInput(\'model\', this.value)">';
-    html += '<div class="ai-cfg-tip">没有 Key？到 <span class="ai-link" onclick="App.aiOpenLink(\'https://platform.deepseek.com/api_keys\')">platform.deepseek.com</span> 注册 → 创建 API Key → 粘贴到这里（充几元钱能用很久）。也可以填智谱 / 硅基流动 / OpenAI 的兼容接口。</div>';
+    html += '<div class="ai-cfg-tip">没有 Key？到 <span class="ai-link" onclick="App.aiOpenLink(\'https://platform.deepseek.com/api_keys\')">platform.deepseek.com</span> 注册 → 创建 API Key → 粘贴到这里（充几元钱能用很久）。也可以填智谱 / 硅基流动 / OpenAI 的兼容接口。<br>💡 想要「AI 自己上网查资料」：选 <b>智谱 GLM</b> 或 <b>通义千问</b> 的预设（它们的接口自带联网搜索），并用它们的 Key。DeepSeek 接口不支持联网。</div>';
     html += '<div class="row2"><button class="btn btn-light" onclick="App.aiCfgClose()">取消</button><button class="btn btn-dark" onclick="App.aiCfgSave()">保存</button></div></div>';
   }
   if (!cfg.key && !aiUi.cfgOpen) {
