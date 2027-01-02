@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 16, name: '2.0.6' };
+var APP_VERSION = { code: 17, name: '2.0.7' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -1004,6 +1004,7 @@ function screenCheckin() {
   }).join('') + '</div></div>';
   return html;
 }
+var bookOpen = {};
 function screenBooks() {
   var tab = route.params.tab || 'textbook';
   var group = route.params.group || '';
@@ -1021,15 +1022,29 @@ function screenBooks() {
     }).join('') + '</div>';
   }
   html += '<div class="small muted" style="margin:2px 2px 10px">当前显示 ' + list.length + ' 本，点一下即可切换。学习进度按单词记录，换词书不会丢。</div>';
-  var lastGroup = '';
-  html += list.map(function (b) {
+  function bookRow(b) {
     var cur = b.id === S.bookId;
-    var heading = '';
+    return '<div class="book-item ' + (cur ? 'current' : '') + '" onclick="App.pickBook(\'' + esc(b.id) + '\')"><div class="book-main"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="book-title">' + esc(b.name) + '</span>' + (cur ? '<span class="badge badge-learning">使用中</span>' : '') + '</div><div class="book-meta">' + b.count + ' 词' + (b.desc ? ' · ' + esc(b.desc) : '') + '</div>' + (b.note ? '<div class="book-desc">' + esc(b.note) + '</div>' : '') + '</div><div class="book-check">' + (cur ? '✓' : '') + '</div></div>';
+  }
+  var lastGroup = '';
+  var tbDone = {};
+  html += list.map(function (b) {
     if (tab === 'textbook' && isTextbook(b) && b.group !== lastGroup) {
       lastGroup = b.group;
-      heading = '<div class="book-group-title">' + esc(b.groupTitle || ('教程' + String(b.group || '').slice(2))) + '</div>';
+      return '<div class="book-group-title">' + esc(b.groupTitle || ('教程' + String(b.group || '').slice(2))) + '</div>' + bookRow(b);
     }
-    return heading + '<div class="book-item ' + (cur ? 'current' : '') + '" onclick="App.pickBook(\'' + esc(b.id) + '\')"><div class="book-main"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="book-title">' + esc(b.name) + '</span>' + (cur ? '<span class="badge badge-learning">使用中</span>' : '') + '</div><div class="book-meta">' + b.count + ' 词' + (b.desc ? ' · ' + esc(b.desc) : '') + '</div>' + (b.note ? '<div class="book-desc">' + esc(b.note) + '</div>' : '') + '</div><div class="book-check">' + (cur ? '✓' : '') + '</div></div>';
+    if (tab === 'all' && isTextbook(b)) {
+      var g = b.group || 'textbook';
+      if (tbDone[g]) return '';
+      tbDone[g] = 1;
+      var sibs = list.filter(function (x) { return (x.group || 'textbook') === g; });
+      var open = !!bookOpen[g];
+      var curIn = sibs.some(function (x) { return x.id === S.bookId; });
+      var h = '<div class="book-group-toggle" onclick="App.tbToggle(\'' + g + '\')"><span class="bgt-arrow">' + (open ? '▾' : '▸') + '</span><span class="bgt-name">' + esc(b.groupTitle || ('教程' + g.slice(2))) + ' · 各课</span><span class="bgt-count">' + sibs.length + ' 本' + (curIn ? ' · 使用中' : '') + (open ? ' · 收起' : ' · 展开') + '</span></div>';
+      if (open) h += sibs.map(bookRow).join('');
+      return h;
+    }
+    return bookRow(b);
   }).join('');
   return html;
 }
@@ -1868,6 +1883,7 @@ var App = {
   /* 词书 */
   bookTab: function (t) { route.params = { tab: t }; render(); },
   bookGroup: function (g) { route.params = { tab: 'textbook', group: g }; render(); },
+  tbToggle: function (g) { bookOpen[g] = !bookOpen[g]; render(); },
   pickBook: function (id) {
     if (S.bookId === id) return;
     S.bookId = id; saveState(); useBook(id);
