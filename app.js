@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 21, name: '2.1.3' };
+var APP_VERSION = { code: 22, name: '2.2.0' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -23,6 +23,7 @@ var MODE_DEFS = [
   { key: 'cn', name: '俄译汉默写', desc: '只给俄语，自己写中文意思，写对一个义项即可' }
 ];
 var MODULES = [
+  { k: 'AI', name: 'AI 助手', desc: '聊俄语 · 讲解 · 出题', c: 1, act: 'ai' },
   { k: '量', name: '词汇量测试', desc: '抽 50 / 100 / 200 词估算', c: 1, act: 'vocabtest' },
   { k: '根', name: '俄语词根', desc: '111 组 · 派生词成串记', c: 2, act: 'roots' },
   { k: '库', name: '词根生词本', desc: '答错的词根与派生词', c: 3, act: 'roots-wrong' },
@@ -197,7 +198,7 @@ function defaultState() {
     checkins: {}, fav: {}, intimacy: { total: 0, day: '', dayEarned: 0 },
     combo: 0, totalReviews: 0, lastMode: 'flip', bookId: 'kaoyan',
     customWords: [], vocabEstimate: null, dictationWrong: {}, rootWrong: {}
-    , milestones: {}, quoteIdx: -1
+    , milestones: {}, quoteIdx: -1, ai: { msgs: [], cfg: {} }
   };
 }
 var S = defaultState();
@@ -1850,10 +1851,111 @@ function render() {
     case 'library': html = screenLibrary(); break;
     case 'ghub': html = screenGrammarHub(); break;
     case 'elib': html = screenExamLib(); break;
+    case 'ai': html = screenAI(); break;
     case 'doc': html = screenDoc(); break;
     default: html = screenHome();
   }
   el.innerHTML = html;
+}
+
+/* ================= AI 助手（小俄） ================= */
+var aiUi = { busy: false, cfgOpen: false, draft: null, err: '' };
+var AI_PRESETS = [
+  { name: 'DeepSeek', url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
+  { name: '智谱 GLM-4-Flash', url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4-flash' },
+  { name: '硅基流动', url: 'https://api.siliconflow.cn/v1/chat/completions', model: 'Qwen/Qwen2.5-7B-Instruct' },
+  { name: 'OpenAI', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }
+];
+var AI_DEFAULT = { url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat', key: '' };
+var AI_SUGGEST = ['「变格」是什么，举个例子', '给我出 5 道俄语选择题', '用俄语跟我聊几句，带中文翻译', '帮我记 сегодня 这个词', '今天该学什么？'];
+function aiCfg() {
+  var c = (S.ai && S.ai.cfg) || {};
+  return { url: c.url || AI_DEFAULT.url, key: c.key || '', model: c.model || AI_DEFAULT.model };
+}
+function aiSystemPrompt() {
+  return '你是「小俄」，一台俄语背单词 App 里的 AI 学习伙伴，像一位耐心、爱聊天的俄语老师和朋友。\n' +
+    '关于用户：中国大学生（合肥工业大学 2026 级机械设计制造及其自动化本科生），高中用俄语参加高考，大学在学俄语（准备大学俄语四级），计划考研（俄语 202）。母语中文。\n' +
+    '你会做的事：\n' +
+    '- 解释俄语单词的词义、重音、变格变位、搭配和例句；\n' +
+    '- 讲语法（格、体、动词变位、形动词、副动词、前置词接格等）并举例子；\n' +
+    '- 出题考用户（自己出题、判对错、给解析）；\n' +
+    '- 陪用户用俄语对话，并在括号里给中文意思；\n' +
+    '- 鼓励、规划学习。\n' +
+    '回答之前先在心里想清楚用户真正想知道什么，再作答。\n' +
+    '要求：用中文回答（除非用户要练俄语）；简洁清楚，一般 3-8 句，适当用「-」列表；俄语词要标重音；不要编造俄语用法，不确定就直说。';
+}
+function aiScrollBottom() {
+  try { setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 80); } catch (e) { }
+}
+function aiCallAPI(cfg, messages, cb) {
+  if (!cfg.key) { cb(false, '还没有填 AI 的 Key：点右上角「设置」填一个（推荐 DeepSeek，很便宜）。'); return; }
+  var body = JSON.stringify({ model: cfg.model || 'deepseek-chat', messages: messages, stream: false, temperature: 0.7, max_tokens: 800 });
+  fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key }, body: body })
+    .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, status: r.status, text: t }; }); })
+    .then(function (res) {
+      if (!res.ok) {
+        var em = res.text || '';
+        try { var ej = JSON.parse(res.text); em = (ej.error && (ej.error.message || ej.error)) || res.text; } catch (e) { }
+        cb(false, 'AI 服务报错 ' + res.status + '：' + String(em).slice(0, 140));
+        return;
+      }
+      var out = '';
+      try { var j = JSON.parse(res.text); if (j.choices && j.choices[0] && j.choices[0].message) out = j.choices[0].message.content || ''; } catch (e) { out = res.text; }
+      if (!out) { cb(false, 'AI 没有返回内容，再试一次'); return; }
+      cb(true, String(out).trim());
+    })
+    .catch(function (e) { cb(false, '连不上 AI 服务：' + (e && e.message ? e.message : e) + '（检查网络，或换个接口地址试试）'); });
+}
+function aiSend(text) {
+  text = String(text || '').trim();
+  if (!text || aiUi.busy) return;
+  if (!S.ai) S.ai = { msgs: [], cfg: {} };
+  if (!S.ai.msgs) S.ai.msgs = [];
+  S.ai.msgs.push({ r: 'u', t: text });
+  if (S.ai.msgs.length > 80) S.ai.msgs = S.ai.msgs.slice(-80);
+  aiUi.busy = true; aiUi.err = '';
+  saveState(); render(); aiScrollBottom();
+  var cfg = aiCfg();
+  var msgs = [{ role: 'system', content: aiSystemPrompt() }];
+  S.ai.msgs.slice(-20).forEach(function (m) { msgs.push({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }); });
+  aiCallAPI(cfg, msgs, function (ok, reply) {
+    aiUi.busy = false;
+    if (ok) { S.ai.msgs.push({ r: 'a', t: reply }); if (S.ai.msgs.length > 80) S.ai.msgs = S.ai.msgs.slice(-80); }
+    else aiUi.err = reply;
+    saveState(); render(); aiScrollBottom();
+  });
+}
+function screenAI() {
+  var cfg = aiCfg();
+  var html = subHead('AI 助手 · 小俄');
+  html += '<div class="ai-acts-row"><span class="ai-act" onclick="App.aiCfgOpen()">⚙ 设置</span><span class="ai-act" onclick="App.aiClear()">🧹 清空对话</span></div>';
+  if (aiUi.cfgOpen) {
+    var d = aiUi.draft || cfg;
+    html += '<div class="ai-cfg"><div class="ai-cfg-t">接口设置（OpenAI 兼容）</div>';
+    html += '<div class="ai-cfg-row">' + AI_PRESETS.map(function (p, i) { return '<span class="ai-preset" onclick="App.aiCfgPreset(' + i + ')">' + esc(p.name) + '</span>'; }).join('') + '</div>';
+    html += '<div class="ai-cfg-l">地址</div><input class="ai-in" value="' + esc(d.url) + '" oninput="App.aiCfgInput(\'url\', this.value)">';
+    html += '<div class="ai-cfg-l">密钥（API Key）</div><input class="ai-in" type="password" value="' + esc(d.key) + '" placeholder="sk-..." oninput="App.aiCfgInput(\'key\', this.value)">';
+    html += '<div class="ai-cfg-l">模型</div><input class="ai-in" value="' + esc(d.model) + '" oninput="App.aiCfgInput(\'model\', this.value)">';
+    html += '<div class="ai-cfg-tip">没有 Key？到 <span class="ai-link" onclick="App.aiOpenLink(\'https://platform.deepseek.com/api_keys\')">platform.deepseek.com</span> 注册 → 创建 API Key → 粘贴到这里（充几元钱能用很久）。也可以填智谱 / 硅基流动 / OpenAI 的兼容接口。</div>';
+    html += '<div class="row2"><button class="btn btn-light" onclick="App.aiCfgClose()">取消</button><button class="btn btn-dark" onclick="App.aiCfgSave()">保存</button></div></div>';
+  }
+  if (!cfg.key && !aiUi.cfgOpen) {
+    html += '<div class="ai-onboard"><div class="ai-onboard-t">给小俄接上大脑 🧠</div><div class="ai-onboard-d">1. 到 <span class="ai-link" onclick="App.aiOpenLink(\'https://platform.deepseek.com/api_keys\')">platform.deepseek.com</span> 注册并创建 API Key<br>2. 点下面的「去设置」，把 Key 粘贴进去<br>3. 就能和它聊俄语、让它讲解、出题啦</div><button class="btn btn-dark" onclick="App.aiCfgOpen()">去设置</button></div>';
+  }
+  var msgs = (S.ai && S.ai.msgs) || [];
+  if (!msgs.length && !aiUi.busy) {
+    html += '<div class="ai-hint">试试问它：</div><div class="ai-sugg">' + AI_SUGGEST.map(function (s) { return '<span class="ai-sugg-i" onclick="App.aiSuggest(' + JSON.stringify(s).replace(/"/g, '&quot;') + ')">' + esc(s) + '</span>'; }).join('') + '</div>';
+  }
+  html += '<div class="ai-list" id="aiList">';
+  msgs.forEach(function (m) {
+    html += '<div class="ai-msg ' + (m.r === 'u' ? 'me' : 'bot') + '"><div class="ai-bubble">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div>';
+  });
+  if (aiUi.busy) html += '<div class="ai-msg bot"><div class="ai-bubble ai-thinking">小俄思考中…</div></div>';
+  if (aiUi.err) html += '<div class="ai-err">' + esc(aiUi.err) + '</div>';
+  html += '</div>';
+  html += '<div class="ai-input-row"><input class="ai-input" id="aiInput" placeholder="想问什么？比如：这个词怎么用" onkeydown="if(event.key===\'Enter\')App.aiSendInput()"><button class="ai-send" onclick="App.aiSendInput()">发送</button></div>';
+  html += tabbar('home');
+  return html;
 }
 
 /* ================= 交互动作 ================= */
@@ -1933,6 +2035,16 @@ var App = {
       syncMineBook(); saveState(); useBook(S.bookId); closeModal(); render(); toast('学习进度已恢复');
     } catch (e) { toast('备份码无效，请检查是否复制完整'); }
   },
+  /* AI 助手 */
+  aiSendInput: function () { var el = document.getElementById('aiInput'); var v = el ? el.value : ''; if (el) el.value = ''; aiSend(v); },
+  aiSuggest: function (s) { aiSend(s); },
+  aiClear: function () { if (!S.ai) return; S.ai.msgs = []; aiUi.err = ''; saveState(); render(); },
+  aiCfgOpen: function () { aiUi.cfgOpen = true; aiUi.draft = aiCfg(); render(); },
+  aiCfgClose: function () { aiUi.cfgOpen = false; aiUi.draft = null; render(); },
+  aiCfgInput: function (k, v) { if (!aiUi.draft) aiUi.draft = aiCfg(); aiUi.draft[k] = v; },
+  aiCfgPreset: function (i) { var p = AI_PRESETS[i]; if (!p) return; if (!aiUi.draft) aiUi.draft = aiCfg(); aiUi.draft.url = p.url; aiUi.draft.model = p.model; render(); },
+  aiCfgSave: function () { var d = aiUi.draft || aiCfg(); if (!S.ai) S.ai = { msgs: [], cfg: {} }; S.ai.cfg = { url: String(d.url || '').trim() || AI_DEFAULT.url, key: String(d.key || '').trim(), model: String(d.model || '').trim() || AI_DEFAULT.model }; aiUi.cfgOpen = false; aiUi.draft = null; saveState(); render(); toast('已保存'); },
+  aiOpenLink: function (u) { if (window.SlovoNative && window.SlovoNative.openUrl) { try { window.SlovoNative.openUrl(u); return; } catch (e) { } } try { window.open(u, '_blank'); } catch (e) { location.href = u; } },
   /* 首页 */
   goModule: function (act) {
     if (act === 'roots-wrong') { rootUi.tab = 'wrong'; go('roots'); return; }
