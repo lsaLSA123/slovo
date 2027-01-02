@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 24, name: '2.2.2' };
+var APP_VERSION = { code: 25, name: '2.3.0' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -194,7 +194,7 @@ function last7Chart() {
 /* ================= 状态 ================= */
 function defaultState() {
   return {
-    cards: {}, daily: {}, settings: { dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false, aiSpeak: true },
+    cards: {}, daily: {}, settings: { dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false, aiSpeak: true, aiSearch: true },
     checkins: {}, fav: {}, intimacy: { total: 0, day: '', dayEarned: 0 },
     combo: 0, totalReviews: 0, lastMode: 'flip', bookId: 'kaoyan',
     customWords: [], vocabEstimate: null, dictationWrong: {}, rootWrong: {}
@@ -209,7 +209,7 @@ function loadState() {
       var obj = JSON.parse(raw) || {};
       var d = defaultState();
       Object.keys(d).forEach(function (k) { if (obj[k] === undefined) obj[k] = d[k]; });
-      obj.settings = Object.assign({ dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false, aiSpeak: true }, obj.settings || {});
+      obj.settings = Object.assign({ dailyNew: 300, cardsPerRound: 20, checkGoal: 30, autoNext: false, aiSpeak: true, aiSearch: true }, obj.settings || {});
       S = obj;
     }
   } catch (e) { S = defaultState(); }
@@ -1935,6 +1935,61 @@ function aiSpeak(text) {
   } catch (e) { }
   return false;
 }
+function aiFetchJSON(url, ms) {
+  return new Promise(function (resolve) {
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 4000);
+    try {
+      fetch(url, { method: 'GET' }).then(function (r) { return r.text(); }).then(function (txt) {
+        if (done) return; done = true; clearTimeout(t);
+        try { resolve(JSON.parse(txt)); } catch (e) { resolve(null); }
+      }).catch(function () { if (done) return; done = true; clearTimeout(t); resolve(null); });
+    } catch (e) { if (!done) { done = true; clearTimeout(t); resolve(null); } }
+  });
+}
+function aiCleanSnippet(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 220); }
+function aiSearchWiki(q, lang) {
+  var u = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&srlimit=2&format=json&origin=*';
+  return aiFetchJSON(u, 4500).then(function (j) {
+    var out = [];
+    if (j && j.query && j.query.search) {
+      j.query.search.forEach(function (r) {
+        out.push({ title: r.title, snippet: aiCleanSnippet(String(r.snippet || '').replace(/<[^>]+>/g, '')), url: 'https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(r.title) });
+      });
+    }
+    return out;
+  });
+}
+function aiSearchDDG(q) {
+  var u = 'https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1';
+  return aiFetchJSON(u, 4500).then(function (j) {
+    var out = [];
+    if (j) {
+      if (j.Answer) out.push({ title: '答案', snippet: aiCleanSnippet(String(j.Answer)), url: '' });
+      if (j.AbstractText) out.push({ title: j.Heading || 'DuckDuckGo', snippet: aiCleanSnippet(j.AbstractText), url: j.AbstractURL || '' });
+      (j.RelatedTopics || []).slice(0, 3).forEach(function (r) {
+        if (r && r.Text) out.push({ title: String(r.Text.split(' - ')[0] || '').slice(0, 40), snippet: aiCleanSnippet(r.Text), url: r.FirstURL || '' });
+      });
+    }
+    return out;
+  });
+}
+/* 上网找资料：DuckDuckGo 摘要 + 中文/俄文维基百科搜索，全部失败就返回空 */
+function aiSearchAll(q) {
+  q = String(q || '').trim();
+  if (!q) return Promise.resolve([]);
+  var jobs = [aiSearchDDG(q), aiSearchWiki(q, 'zh'), aiSearchWiki(q, 'ru')];
+  return Promise.all(jobs).then(function (arrs) {
+    var out = [], seen = {};
+    arrs.forEach(function (arr) {
+      (arr || []).forEach(function (x) {
+        var k = (x.title || '') + '|' + String(x.snippet || '').slice(0, 30);
+        if (!seen[k]) { seen[k] = 1; out.push(x); }
+      });
+    });
+    return out.slice(0, 6);
+  });
+}
 function aiCallAPI(cfg, messages, cb) {
   if (!cfg.key) { cb(false, '还没有填 AI 的 Key：点右上角「设置」填一个（推荐 DeepSeek，很便宜）。'); return; }
   var body = JSON.stringify({ model: cfg.model || 'deepseek-chat', messages: messages, stream: false, temperature: 0.7, max_tokens: 800 });
@@ -1961,23 +2016,41 @@ function aiSend(text) {
   if (!S.ai.msgs) S.ai.msgs = [];
   S.ai.msgs.push({ r: 'u', t: text });
   if (S.ai.msgs.length > 80) S.ai.msgs = S.ai.msgs.slice(-80);
-  aiUi.busy = true; aiUi.err = '';
+  aiUi.busy = true; aiUi.err = ''; aiUi.searching = (S.settings.aiSearch !== false);
   saveState(); render(); aiScrollBottom();
-  var cfg = aiCfg();
-  var msgs = [{ role: 'system', content: aiSystemPrompt() }];
-  S.ai.msgs.slice(-20).forEach(function (m) { msgs.push({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }); });
-  aiCallAPI(cfg, msgs, function (ok, reply) {
-    aiUi.busy = false;
-    if (ok) { S.ai.msgs.push({ r: 'a', t: reply }); if (S.ai.msgs.length > 80) S.ai.msgs = S.ai.msgs.slice(-80); }
-    else aiUi.err = reply;
-    saveState(); render(); aiScrollBottom();
-    if (ok && S.settings.aiSpeak) aiSpeak(reply);
-  });
+  var finishSearch = function (items) {
+    aiUi.searching = false; render(); aiScrollBottom();
+    var cfg = aiCfg();
+    var sys = aiSystemPrompt();
+    if (items && items.length) {
+      sys += '\n\n【刚刚联网查到的资料（来自公开网络，可能不完整或过时，仅供参考）】\n';
+      items.forEach(function (x, i) { sys += (i + 1) + '. ' + (x.title || '') + '：' + (x.snippet || '') + '\n'; });
+      sys += '回答时优先采用上面的资料；如果资料跟问题无关就忽略。可以顺带说明「根据网上查到的资料」。';
+    }
+    var msgs = [{ role: 'system', content: sys }];
+    S.ai.msgs.slice(-20).forEach(function (m) { msgs.push({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }); });
+    aiCallAPI(cfg, msgs, function (ok, reply) {
+      aiUi.busy = false;
+      if (ok) {
+        var am = { r: 'a', t: reply };
+        if (items && items.length) {
+          am.web = items.length;
+          am.src = items.slice(0, 3).map(function (x) { return { t: String(x.title || '').slice(0, 40), u: x.url || '' }; });
+        }
+        S.ai.msgs.push(am);
+        if (S.ai.msgs.length > 80) S.ai.msgs = S.ai.msgs.slice(-80);
+      } else aiUi.err = reply;
+      saveState(); render(); aiScrollBottom();
+      if (ok && S.settings.aiSpeak) aiSpeak(reply);
+    });
+  };
+  if (S.settings.aiSearch === false) { finishSearch([]); return; }
+  aiSearchAll(text).then(finishSearch, function () { finishSearch([]); });
 }
 function screenAI() {
   var cfg = aiCfg();
   var html = subHead('AI 助手 · 小俄');
-  html += '<div class="ai-acts-row"><span class="ai-act" onclick="App.aiToggleSpeak()">' + (S.settings.aiSpeak ? '🔊 自动朗读：开' : '🔇 自动朗读：关') + '</span><span class="ai-act" onclick="App.aiCfgOpen()">⚙ 设置</span><span class="ai-act" onclick="App.aiClear()">🧹 清空对话</span></div>';
+  html += '<div class="ai-acts-row"><span class="ai-act" onclick="App.aiToggleSpeak()">' + (S.settings.aiSpeak ? '🔊 自动朗读：开' : '🔇 自动朗读：关') + '</span><span class="ai-act" onclick="App.aiToggleSearch()">' + (S.settings.aiSearch === false ? '🌐 联网：关' : '🌐 联网：开') + '</span><span class="ai-act" onclick="App.aiCfgOpen()">⚙ 设置</span><span class="ai-act" onclick="App.aiClear()">🧹 清空</span></div>';
   if (aiUi.cfgOpen) {
     var d = aiUi.draft || cfg;
     html += '<div class="ai-cfg"><div class="ai-cfg-t">接口设置（OpenAI 兼容）</div>';
@@ -1997,9 +2070,17 @@ function screenAI() {
   }
   html += '<div class="ai-list" id="aiList">';
   msgs.forEach(function (m, i) {
-    html += '<div class="ai-msg ' + (m.r === 'u' ? 'me' : 'bot') + '"><div class="ai-bubble">' + esc(m.t).replace(/\n/g, '<br>') + (m.r === 'u' ? '' : ' <span class="ai-say" onclick="App.aiSay(' + i + ')">🔊</span>') + '</div></div>';
+    if (m.r === 'u') {
+      html += '<div class="ai-msg me"><div class="ai-bubble">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div>';
+    } else {
+      var webHtml = '';
+      if (m.web) {
+        webHtml = '<div class="ai-web">🌐 查了 ' + m.web + ' 条网络资料' + ((m.src && m.src.length) ? '：' + m.src.map(function (x) { return x.u ? '<span class="ai-src" onclick="App.aiOpenLink(\'' + esc(x.u).replace(/'/g, '%27') + '\')">' + esc(x.t) + '</span>' : esc(x.t); }).join(' · ') : '') + '</div>';
+      }
+      html += '<div class="ai-msg bot"><div class="ai-col"><div class="ai-bubble">' + esc(m.t).replace(/\n/g, '<br>') + ' <span class="ai-say" onclick="App.aiSay(' + i + ')">🔊</span></div>' + webHtml + '</div></div>';
+    }
   });
-  if (aiUi.busy) html += '<div class="ai-msg bot"><div class="ai-bubble ai-thinking">小俄思考中…</div></div>';
+  if (aiUi.busy) html += '<div class="ai-msg bot"><div class="ai-bubble ai-thinking">' + (aiUi.searching ? '🌐 正在上网查资料…' : '小俄思考中…') + '</div></div>';
   if (aiUi.err) html += '<div class="ai-err">' + esc(aiUi.err) + '</div>';
   html += '</div>';
   html += '<div class="ai-input-row"><input class="ai-input" id="aiInput" placeholder="想问什么？比如：这个词怎么用" onkeydown="if(event.key===\'Enter\')App.aiSendInput()"><button class="ai-send" onclick="App.aiSendInput()">发送</button></div>';
@@ -2090,6 +2171,7 @@ var App = {
   aiClear: function () { if (!S.ai) return; S.ai.msgs = []; aiUi.err = ''; saveState(); render(); },
   aiSay: function (i) { var m = S.ai && S.ai.msgs && S.ai.msgs[i]; if (!m) return; if (!aiSpeak(m.t)) toast('这台设备暂不支持朗读'); },
   aiToggleSpeak: function () { S.settings.aiSpeak = !S.settings.aiSpeak; saveState(); render(); toast(S.settings.aiSpeak ? '已开启自动朗读：回复自动读出来' : '已关闭自动朗读：点气泡上的🔊才读'); },
+  aiToggleSearch: function () { S.settings.aiSearch = (S.settings.aiSearch === false); saveState(); render(); toast(S.settings.aiSearch ? '已开启联网：回答前先上网查资料' : '已关闭联网：只用模型自己的知识回答'); },
   aiCfgOpen: function () { aiUi.cfgOpen = true; aiUi.draft = aiCfg(); render(); },
   aiCfgClose: function () { aiUi.cfgOpen = false; aiUi.draft = null; render(); },
   aiCfgInput: function (k, v) { if (!aiUi.draft) aiUi.draft = aiCfg(); aiUi.draft[k] = v; },
