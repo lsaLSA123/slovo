@@ -1,7 +1,7 @@
 window.SLOVO_UPDATE = {
-  versionCode: 24,
-  versionName: "2.2.2",
+  versionCode: 25,
+  versionName: "2.3.0",
   apkUrl: "https://lsalsa123.github.io/slovo/apk/slovo.apk",
   webUrl: "https://lsalsa123.github.io/slovo/",
-  notes: "2.2.2：AI 助手的回复会用语音读出来（默认自动朗读，可在页面顶部关掉；每条回复也可点🔊单读）。中文用普通话，俄语用标准俄语发音，中俄混排自动分段朗读。"
+  notes: "2.3.0：AI 助手获得「上网找资料」能力——回答前会先上网搜索（DuckDuckGo 摘要 + 中/俄文维基百科），把查到的资料当参考再回答，回复下方会显示「🌐 查了 N 条网络资料」与来源；顶部可开关「🌐 联网」。"
 };
