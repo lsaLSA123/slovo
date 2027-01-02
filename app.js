@@ -7,7 +7,7 @@
 /* ================= 基础工具 ================= */
 var ACUTE = '\u0301', MASTER_DAYS = 21, DAY = 86400000, LS_KEY = 'slovo_web_v1';
 /* 应用内更新：每次启动查 version.json，比这个版本号新就弹窗提醒 */
-var APP_VERSION = { code: 17, name: '2.0.7' };
+var APP_VERSION = { code: 18, name: '2.1.0' };
 window.APP_VERSION = APP_VERSION;
 var UPDATE_FEED = 'https://lsalsa123.github.io/slovo/version.js';
 var updateInfo = null;
@@ -696,7 +696,7 @@ function loadCurrent() {
   if (!sess) return;
   if (!sess.queue.length) { sess.finished = true; sess.current = null; return; }
   sess.current = sess.queue[0];
-  sess.revealed = false; sess.answered = false; sess.picked = -1; sess.input = ''; sess.isRight = false; sess.peek = null;
+  sess.revealed = false; sess.answered = false; sess.picked = -1; sess.input = ''; sess.isRight = false; sess.peek = null; sess.voice = null;
   if (sess.mode === 'choice') sess.options = buildChoiceOptions(sess.current);
   else sess.options = null;
 }
@@ -771,6 +771,8 @@ function screenStudy() {
     if (!sess.revealed) html += '<div class="q-hint">轻点卡片，看释义</div>';
     else html += '<div class="q-divider"></div><div class="q-meaning">' + esc(cur.m) + '</div>';
     html += '</div>';
+    if (!sess.voice) html += '<div class="voice-row"><button class="voice-btn' + (voice.listening ? ' on' : '') + '" onclick="App.voiceStart()">' + (voice.listening ? '正在听，请说中文意思…' : '🎤 说出意思（语音）') + '</button></div>';
+    if (sess.voice) html += voiceFeedbackHtml(cur, sess.voice);
     if (sess.revealed && cur.ex) html += exBox(cur.ex);
     html += '<div class="mastered-bar" onclick="App.studyMastered()">✓ 已掌握 · 不再出现</div>';
     html += '<div class="swipe-hint"><span onclick="App.studyPeek()">← 回看刚背过的词</span></div>';
@@ -794,11 +796,102 @@ function screenStudy() {
     else html += '<div class="mastered-bar" onclick="App.studyMastered()">✓ 已掌握 · 不再出现</div>';
   } else if (sess.mode === 'cn') {
     html += '<div class="q-card"><div class="q-word">' + sh(cur.w) + '</div><div class="q-pos">' + esc(cur.pos) + '</div><div class="q-hint">只给俄语，写出中文意思（写对一个义项即可）</div></div>';
-    html += '<div class="write-row"><input class="write-input" id="studyInput" placeholder="在这里输入中文意思" value="' + esc(sess.input) + '" ' + (sess.answered ? 'disabled' : '') + ' oninput="App.studyInput(this.value)" onkeydown="if(event.key===\'Enter\')App.studyCheck()">' + (sess.answered ? '' : '<button class="write-btn" onclick="App.studyCheck()">检查</button>') + '</div>';
-    if (sess.answered) html += '<div class="feedback"><span class="fb-text ' + (sess.isRight ? 'ok' : 'bad') + '">' + (sess.isRight ? '写对啦！' : '参考答案：' + esc(cur.m)) + '</span></div><div class="action-row"><button class="act act-yes" onclick="App.studyNext()">下一题</button></div>';
+    html += '<div class="write-row"><input class="write-input" id="studyInput" placeholder="在这里输入中文意思" value="' + esc(sess.input) + '" ' + (sess.answered ? 'disabled' : '') + ' oninput="App.studyInput(this.value)" onkeydown="if(event.key===\'Enter\')App.studyCheck()">' + (sess.answered ? '' : '<button class="write-btn" onclick="App.voiceStart()">🎤</button><button class="write-btn" onclick="App.studyCheck()">检查</button>') + '</div>';
+    if (sess.answered) html += '<div class="feedback"><span class="fb-text ' + (sess.isRight ? 'ok' : 'bad') + '">' + (sess.isRight ? '写对啦！' : '参考答案：' + esc(cur.m)) + '</span></div>' + (sess.voice ? voiceFeedbackHtml(cur, sess.voice) : '') + '<div class="action-row"><button class="act act-yes" onclick="App.studyNext()">下一题</button></div>';
     else html += '<div class="mastered-bar" onclick="App.studyMastered()">✓ 已掌握 · 不再出现</div>';
   }
   return html + tabbar('home');
+}
+
+/* ================= 语音说意思 ================= */
+var voice = { listening: false };
+var webRec = null;
+function voiceApi() {
+  if (window.SlovoNative && window.SlovoNative.startVoice) return 'native';
+  if (window.SpeechRecognition || window.webkitSpeechRecognition) return 'web';
+  return '';
+}
+function nativeSpeak(text, lang) {
+  try { if (window.SlovoNative && window.SlovoNative.speak) { window.SlovoNative.speak(text, lang || 'zh'); return true; } } catch (e) { }
+  return false;
+}
+function voiceStart() {
+  if (!sess || !sess.current) return;
+  if (voice.listening) return;
+  var api = voiceApi();
+  if (!api) { toast('这台设备暂不支持语音输入（需新版 App 或 Chrome 浏览器）'); return; }
+  voice.listening = true; render();
+  if (api === 'native') {
+    try { window.SlovoNative.startVoice(); } catch (e) { voice.listening = false; render(); toast('语音启动失败'); }
+    return;
+  }
+  try {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    webRec = new SR();
+    webRec.lang = 'zh-CN'; webRec.interimResults = false; webRec.maxAlternatives = 3;
+    webRec.onresult = function (e) {
+      var t = '';
+      try { t = e.results[0][0].transcript || ''; } catch (x) { }
+      voice.listening = false; voiceJudge(t);
+    };
+    webRec.onerror = function () { voice.listening = false; render(); toast('没听清，再说一次试试'); };
+    webRec.onend = function () { if (voice.listening) { voice.listening = false; render(); } };
+    webRec.start();
+  } catch (e) { voice.listening = false; render(); toast('语音启动失败'); }
+}
+window.__voiceResult = function (text) { voice.listening = false; voiceJudge(String(text || '')); };
+window.__voiceError = function (msg) {
+  voice.listening = false;
+  render();
+  if (msg) toast(msg);
+};
+function voiceSenses(m) {
+  return String(m || '').split(/[；;，,]/).map(function (s) { return s.replace(/^[0-9\.、\s]+/, '').trim(); }).filter(function (s) { return s.length; });
+}
+function voiceFeedbackHtml(w, v) {
+  var senses = voiceSenses(w.m);
+  var html = '<div class="voice-fb ' + (v.right ? 'ok' : 'bad') + '">';
+  html += '<div class="vfb-line">🎤 你说：「' + esc(v.text) + '」 ' + (v.right ? '<b class="ok">✓ 意思对了</b>' : '<b class="bad">✗ 没对上</b>') + '</div>';
+  if (!v.right) html += '<div class="vfb-line">参考答案：' + esc(w.m) + '</div>';
+  if (senses.length > 1) {
+    html += '<div class="vfb-senses"><span class="vfb-label">常见意思：</span>' + senses.map(function (s) {
+      var hit = v.right && checkMeaning(v.text, s);
+      return '<span class="vfb-chip' + (hit ? ' hit' : '') + '">' + esc(s) + '</span>';
+    }).join('') + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function voiceJudge(text) {
+  if (!sess || !sess.current) { render(); return; }
+  text = String(text || '').trim();
+  if (!text) { render(); toast('没听清，再说一次'); return; }
+  var w = sess.current;
+  var right = checkMeaning(text, w.m);
+  if (sess.mode === 'flip') {
+    if (sess.voice) { render(); return; }
+    sess.revealed = true;
+    sess.voice = { text: text, right: right };
+    render();
+    nativeSpeak((right ? '对了，' : '应该是，') + (voiceSenses(w.m)[0] || ''));
+    return;
+  }
+  if (sess.mode === 'cn') {
+    if (sess.answered) { render(); return; }
+    sess.input = text;
+    sess.answered = true; sess.isRight = right; sess.revealed = true;
+    sess.voice = { text: text, right: right };
+    sess.last = w;
+    if (right) sess.right++; else sess.failed[w.id] = w;
+    rateWord(w.id, right ? 3 : 1);
+    praiseForCombo(S.combo, right);
+    render();
+    nativeSpeak((right ? '对了，' : '应该是，') + (voiceSenses(w.m)[0] || ''));
+    if (right) scheduleAutoNext();
+    return;
+  }
+  render();
+  toast('语音说意思请用「翻卡」或「写中文」模式');
 }
 
 /* ================= 词库 ================= */
@@ -1793,6 +1886,7 @@ var App = {
     if (S.settings.autoNext) scheduleAutoNext();
   },
   studySpeak: function () { if (!sess || !sess.current) return; if (!playWordAudio(sess.current, sess.slow ? 0.6 : 1)) toast('这个词暂时没有音频'); },
+  voiceStart: function () { voiceStart(); },
   studySlow: function () { if (!sess) return; sess.slow = true; render(); App.studySpeak(); },
   studyReveal: function () { if (!sess || sess.revealed || sess.answered) return; sess.revealed = true; render(); },
   studyHint: function () {
